@@ -56,6 +56,13 @@ def suggest_control_device(camera: str, states, registry) -> str | None:
     return next(iter(candidates)) if len(candidates) == 1 else None
 
 
+def suggest_select(entities: list[str], terms: tuple[str, ...]) -> str | None:
+    """Suggest only a unique matching select from the chosen device."""
+    matches = [entity for entity in entities if entity.startswith("select.")
+               and any(term in entity for term in terms)]
+    return matches[0] if len(matches) == 1 else None
+
+
 def default_controls(entities: list[str]) -> list[str]:
     """Leave commands and stream endpoints for explicit selection."""
     return [
@@ -129,7 +136,16 @@ def make_config(camera: str, values: dict) -> dict:
     power = values.get("power")
     if power and (not is_control(power) or not power.startswith("switch.")):
         raise ValueError("invalid_power")
-    controls = {"entities": [entity for entity in entities if entity != power]}
+    named = {}
+    for key in ("night_mode", "resolution"):
+        value = values.get(key)
+        if value:
+            if not isinstance(value, str) or not re.fullmatch(r"select\.[a-z0-9_]+", value):
+                raise ValueError("invalid_control")
+            named[key] = value
+    if len(set(named.values())) != len(named):
+        raise ValueError("invalid_control")
+    controls = {"entities": [entity for entity in entities if entity != power and entity not in named.values()], **named}
     if power:
         controls["power"] = power
     result = {

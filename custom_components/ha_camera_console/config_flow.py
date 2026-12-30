@@ -1,15 +1,23 @@
 """Configure and reconfigure Camera Console."""
 
+import logging
+
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er, selector
 
 from .const import CAMERAS, CONTROL_DOMAINS, DOMAIN
+from .dashboard import async_create_cameras_dashboard
+from .movement import supports_onvif_movement
 from .pairing import (
     PTZ_DIRECTIONS, default_controls, make_config, possible_controls,
-    suggest_control_device, suggest_ptz_buttons, suggested_controls,
+    suggest_control_device, suggest_ptz_buttons, suggested_controls, suggest_select,
 )
+
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -50,7 +58,7 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self.result = {}
                 self.index = 0
                 if not cameras:
-                    return self._finish()
+                    return await self.async_step_dashboard()
                 return await self.async_step_device()
         schema = vol.Schema({
             vol.Required(CAMERAS, default=(user_input or {}).get(
@@ -97,9 +105,12 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 config = make_config(camera, user_input)
+                if config.get("ptz", {}).get("adapter") == "onvif" and not supports_onvif_movement(self.hass, camera):
+                    raise ValueError("unsupported_movement")
                 entities = list(config["controls"]["entities"])
-                if power := config["controls"].get("power"):
-                    entities.append(power)
+                for key in ("power", "night_mode", "resolution"):
+                    if value := config["controls"].get(key):
+                        entities.append(value)
                 entities.extend(config.get("ptz", {}).get("buttons", {}).values())
                 registry = er.async_get(self.hass)
                 if any(
@@ -114,7 +125,7 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self.result[camera] = config
                 self.index += 1
                 if self.index == len(self.selected):
-                    return self._finish()
+                    return await self.async_step_dashboard()
                 return await self.async_step_device()
 
         old = self.previous.get(camera)
@@ -128,7 +139,13 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             entity for entity in suggested_controls(camera, registry)
             if entity.startswith("switch.") and entity.endswith("_camera_power")
         ]
+        device_controls = suggested_controls(camera, registry, self.control_device)
         defaults = {
+            "night_mode": controls.get("night_mode") or suggest_select(
+                controls.get("entities", []) if old else device_controls,
+                ("night_shot", "night_mode", "night_vision")),
+            "resolution": controls.get("resolution") or suggest_select(
+                controls.get("entities", []) if old else device_controls, ("resolution",)),
             "entities": (
                 controls.get("entities", []) if old
                 else default_controls(suggested_controls(camera, registry, self.control_device))
@@ -148,11 +165,16 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 selector.EntitySelectorConfig(domain=list(CONTROL_DOMAINS), multiple=True)
             ),
             vol.Optional("always_on", default=defaults["always_on"]): bool,
-            vol.Optional("onvif_ptz", default=defaults["onvif_ptz"]): bool,
             vol.Optional("button_ptz", default=defaults["button_ptz"]): bool,
             vol.Optional("snapshot", default=defaults["snapshot"]): bool,
             vol.Optional("recording", default=defaults["recording"]): bool,
         }
+        if supports_onvif_movement(self.hass, camera):
+            fields[vol.Optional("onvif_ptz", default=defaults["onvif_ptz"])] = bool
+        for key in ("night_mode", "resolution"):
+            fields[vol.Optional(key)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="select")
+            )
         fields[vol.Optional("power")] = selector.EntitySelector(
             selector.EntitySelectorConfig(domain="switch")
         )
@@ -173,6 +195,23 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ) or "None",
             },
         )
+
+    async def async_step_dashboard(self, user_input=None):
+        """Offer a one-time, optional dashboard after camera pairing."""
+        if not self.result:
+            return self._finish()
+        errors = {}
+        if user_input is not None:
+            if user_input.get("create_dashboard", False):
+                try:
+                    await async_create_cameras_dashboard(self.hass, self.result)
+                except (HomeAssistantError, KeyError, ValueError, OSError):
+                    _LOGGER.exception("Could not create the Cameras dashboard")
+                    errors["base"] = "dashboard_failed"
+            if not errors:
+                return self._finish()
+        schema = vol.Schema({vol.Optional("create_dashboard", default=False): bool})
+        return self.async_show_form(step_id="dashboard", data_schema=schema, errors=errors)
 
     def _finish(self):
         """Save the complete selection atomically."""

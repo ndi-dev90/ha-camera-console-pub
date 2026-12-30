@@ -1,7 +1,7 @@
 """Constants for Camera Console."""
 
 DOMAIN = "ha_camera_console"
-FRONTEND_URL = "/ha_camera_console/ha-camera-console.js?v=1"
+FRONTEND_URL = "/ha_camera_console/ha-camera-console.js?v=2"
 SIGNAL_UPDATED = f"{DOMAIN}_updated"
 CAMERAS = "cameras"
 CONTROL_DOMAINS = (

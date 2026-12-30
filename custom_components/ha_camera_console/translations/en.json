@@ -4,12 +4,16 @@
       "cameras": {
         "title": "Select cameras",
         "description": "Choose the existing cameras Camera Console may use. You can change this selection later.",
-        "data": { "cameras": "Cameras" }
+        "data": {
+          "cameras": "Cameras"
+        }
       },
       "device": {
         "title": "Select the control device",
         "description": "Choose the HA device that supplies controls for {camera}. Xiaomi controls may be registered separately from the camera. A unique name match is suggested when available. Leave empty to use the camera device.",
-        "data": { "device": "Control device" }
+        "data": {
+          "device": "Control device"
+        }
       },
       "controls": {
         "title": "Pair camera controls",
@@ -25,7 +29,16 @@
           "ptz_up": "Tilt up button",
           "ptz_down": "Tilt down button",
           "snapshot": "Enable private snapshots",
-          "recording": "Enable private recording"
+          "recording": "Enable private recording",
+          "night_mode": "Night mode selector",
+          "resolution": "Resolution selector"
+        }
+      },
+      "dashboard": {
+        "title": "Create a Cameras dashboard",
+        "description": "Optionally create a new dashboard with the selected cameras grouped by their Home Assistant areas. Existing dashboards are left unchanged.",
+        "data": {
+          "create_dashboard": "Create a new Cameras dashboard"
         }
       }
     },
@@ -33,7 +46,9 @@
       "invalid_camera": "Select an existing camera.",
       "invalid_control": "Select existing supported controls.",
       "invalid_power": "Select a switch for camera power.",
-      "invalid_ptz": "Choose one movement adapter and four distinct directional buttons for button movement."
+      "invalid_ptz": "Choose one movement adapter and four distinct directional buttons for button movement.",
+      "dashboard_failed": "The dashboard could not be created. Retry or turn off dashboard creation to finish setup.",
+      "unsupported_movement": "This camera does not expose a supported ONVIF movement profile."
     },
     "abort": {
       "already_configured": "Camera Console is already configured.",

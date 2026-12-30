@@ -11,6 +11,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 
 from .const import CAMERAS, DOMAIN, FRONTEND_URL, SIGNAL_UPDATED
+from .media import prepare_media_path
+from .movement import supports_onvif_movement
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -25,6 +27,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     )
     websocket_api.async_register_command(hass, websocket_config)
     websocket_api.async_register_command(hass, websocket_subscribe)
+    websocket_api.async_register_command(hass, websocket_prepare_media)
     return True
 
 
@@ -49,6 +52,8 @@ def websocket_config(hass, connection, msg):
         ]
         visible_config = {**config, "controls": visible_controls}
         ptz = config.get("ptz", {})
+        if ptz.get("adapter") == "onvif" and not supports_onvif_movement(hass, camera):
+            visible_config.pop("ptz", None)
         if ptz.get("adapter") == "buttons" and any(
             not permissions.check_entity(entity, "read")
             for entity in ptz.get("buttons", {}).values()
@@ -70,6 +75,35 @@ def websocket_subscribe(hass, connection, msg):
         hass, SIGNAL_UPDATED, updated
     )
     connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/prepare_media",
+    vol.Required("camera"): str,
+    vol.Required("operation"): vol.In(("snapshot", "recording")),
+})
+@websocket_api.async_response
+async def websocket_prepare_media(hass, connection, msg):
+    """Prepare a path only for an enabled, authorized camera operation."""
+    camera, operation = msg["camera"], msg["operation"]
+    config = hass.data.get(DOMAIN, {}).get(CAMERAS, {}).get(camera, {})
+    if (not config.get("media", {}).get(operation)
+            or not connection.user.permissions.check_entity(camera, "control")):
+        connection.send_error(msg["id"], "unauthorized", "Media operation is not permitted")
+        return
+    roots = hass.config.media_dirs
+    root = roots.get("local") or (next(iter(roots.values())) if len(roots) == 1 else None)
+    if not root:
+        connection.send_error(msg["id"], "media_unavailable", "Local media is not configured")
+        return
+    try:
+        filename = await hass.async_add_executor_job(prepare_media_path, root, camera, operation)
+        if not hass.config.is_allowed_path(filename):
+            raise ValueError("Media path is not allowed")
+    except (OSError, ValueError):
+        connection.send_error(msg["id"], "media_unavailable", "Cannot prepare private media directory")
+        return
+    connection.send_result(msg["id"], {"filename": filename})
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

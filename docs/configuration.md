@@ -8,7 +8,10 @@ available. Review the suggested settings and diagnostics, and add or remove
 individual entities with the selector. Buttons and stream commands are
 available for manual selection. Remove any unwanted controls.
 
-Select the camera power switch explicitly. For a genuinely always-on camera
+Select the camera power switch explicitly. Pair the night mode and resolution
+selectors when the camera exposes corresponding select entities. Their available
+options come from Home Assistant. The console cannot change a resolution that
+is not exposed by the camera integration. For a genuinely always-on camera
 without a power switch, enable **Camera is always on**. ONVIF movement,
 private snapshots and recording are separate opt-ins. Enable only operations
 supported by the camera. The wizard never calls camera services.
@@ -47,6 +50,10 @@ actions can erase an SD card, restart the device, or expose a stream to a
 third party. Do not enable them unless needed. The console does not generate
 or display stream credentials.
 
+The joystick appears in the lower-left corner only when movement is configured
+and available. ONVIF movement requires a camera profile with continuous PTZ
+support. If HA cannot verify that profile, the joystick remains hidden.
+
 For an ONVIF camera with PTZ support, enable movement in the wizard. Pan and
 tilt use bounded 500 ms pulses. Zoom uses a finite relative movement. Stop is
 requested on release and on console closure. Hardware and network behavior
@@ -67,3 +74,28 @@ authentication. Camera Console does not perform those steps.
 Snapshots and recording are disabled by default. When enabled, operations
 use controlled paths in authenticated HA media storage. Review the
 [privacy boundary](architecture/privacy.md) before enabling them.
+
+## Stream audio and media
+
+The speaker button controls local playback when Home Assistant reports an audio
+track. The microphone button appears only when the active WebRTC stream and
+camera support two-way audio. Sending microphone audio requires an explicit
+button press and browser permission. Hiding controls or closing the console
+ends the microphone session. Hardware and browser support may vary.
+
+Snapshots and recordings are saved under the configured HA local media root in
+`camera_console/<camera>/snapshots/` and `camera_console/<camera>/recordings/`.
+The integration creates these folders on the first authorized save. Existing
+files in the media root are left in place.
+
+## Optional Cameras dashboard
+
+After pairing, the wizard offers to create a new **Cameras** dashboard.
+It groups the selected camera cards by their HA area, using the device area
+when the camera has no assigned area. Unassigned cameras appear under Other
+cameras. Existing dashboards are preserved, and a unique URL is chosen if the
+suggested URL is already in use.
+
+The generated dashboard belongs to the user. Reconfiguring or removing Camera
+Console leaves it unchanged. Edit its cards in the dashboard editor when the
+camera selection or areas change. Creating a dashboard again makes a new one.

@@ -59,7 +59,7 @@ var f = globalThis, p = f.ShadowRoot && (f.ShadyCSS === void 0 || f.ShadyCSS.nat
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return a(t);
-})(e) : e, 
+})(e) : e,
 // node_modules/@lit/reactive-element/reactive-element.js
 { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: ee, getOwnPropertySymbols: te, getPrototypeOf: ne } = Object, e = globalThis, t = e.trustedTypes, re = t ? t.emptyScript : "", n = e.reactiveElementPolyfillSupport, h = (e, t) => e, g = {
 	toAttribute(e, t) {
@@ -285,7 +285,7 @@ var _ = class extends HTMLElement {
 };
 _.elementStyles = [], _.shadowRootOptions = { mode: "open" }, _[h("elementProperties")] = /* @__PURE__ */ new Map(), _[h("finalized")] = /* @__PURE__ */ new Map(), n?.({ ReactiveElement: _ }), (e.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var r = globalThis, se = (e) => e, v = r.trustedTypes, ce = v ? v.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, y = "$lit$", b = `lit$${Math.random().toFixed(9).slice(2)}$`, x = "?" + b, le = `<${x}>`, S = document, C = () => S.createComment(""), w = (e) => e === null || typeof e != "object" && typeof e != "function", T = Array.isArray, ue = (e) => T(e) || typeof e?.[Symbol.iterator] == "function", E = "[ 	\n\f\r]", D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, de = /-->/g, et = />/g, O = RegExp(`>|${E}(?:([^\\s"'>=/]+)(${E}*=${E}*(?:[^ 	
+var r = globalThis, se = (e) => e, v = r.trustedTypes, ce = v ? v.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, y = "$lit$", b = `lit$${Math.random().toFixed(9).slice(2)}$`, x = "?" + b, le = `<${x}>`, S = document, C = () => S.createComment(""), w = (e) => e === null || typeof e != "object" && typeof e != "function", T = Array.isArray, ue = (e) => T(e) || typeof e?.[Symbol.iterator] == "function", E = "[ 	\n\f\r]", D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, de = /-->/g, et = />/g, O = RegExp(`>|${E}(?:([^\\s"'>=/]+)(${E}*=${E}*(?:[^
 \f\r"'\`<>=]|("|')|))|$)`, "g"), tt = /'/g, nt = /"/g, rt = /^(?:script|style|textarea|title)$/i, k = ((e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
@@ -530,7 +530,7 @@ var tn = (e, t, n) => {
 		r._$litPart$ = i = new F(t.insertBefore(C(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, 
+},
 // node_modules/lit-element/lit-element.js
 L = globalThis, R = class extends _ {
 	constructor() {
@@ -555,7 +555,18 @@ L = globalThis, R = class extends _ {
 	}
 };
 R._$litElement$ = !0, R.finalized = !0, L.litElementHydrateSupport?.({ LitElement: R }), (0, L.litElementPolyfillSupport)?.({ LitElement: R }), (L.litElementVersions ??= []).push("4.2.2");
-var nn = class {
+// node_modules/lit-html/directive.js
+var nn = {
+	ATTRIBUTE: 1,
+	CHILD: 2,
+	PROPERTY: 3,
+	BOOLEAN_ATTRIBUTE: 4,
+	EVENT: 5,
+	ELEMENT: 6
+}, rn = (e) => (...t) => ({
+	_$litDirective$: e,
+	values: t
+}), an = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -569,14 +580,11 @@ var nn = class {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, 
+},
 // node_modules/lit-html/directive-helpers.js
-{ I: rn } = en, an = {}, on = (e, t = an) => e._$AH = t, 
+{ I: on } = en, sn = {}, cn = (e, t = sn) => e._$AH = t,
 // node_modules/lit-html/directives/keyed.js
-sn = ((e) => (...t) => ({
-	_$litDirective$: e,
-	values: t
-}))(class extends nn {
+ln = rn(class extends an {
 	constructor() {
 		super(...arguments), this.key = j;
 	}
@@ -584,7 +592,7 @@ sn = ((e) => (...t) => ({
 		return this.key = e, t;
 	}
 	update(e, [t, n]) {
-		return t !== this.key && (on(e), this.key = t), n;
+		return t !== this.key && (cn(e), this.key = t), n;
 	}
 });
 // src/config.ts
@@ -595,7 +603,7 @@ function B(e, t, n) {
 	if (typeof e != "string" || !RegExp(`^${t}\\.[a-z0-9_]+$`).test(e)) throw Error(`${n} must be a valid ${t} entity ID.`);
 	return e;
 }
-function cn(e) {
+function un(e) {
 	if (!z(e)) throw Error("Card configuration must be an object.");
 	for (let t of Object.keys(e)) if (![
 		"type",
@@ -629,6 +637,7 @@ function cn(e) {
 	for (let e of Object.keys(t)) if (![
 		"power",
 		"night_mode",
+		"resolution",
 		"motion",
 		"sensitivity",
 		"entities"
@@ -644,11 +653,13 @@ function cn(e) {
 		controls: {
 			power: t.power === void 0 ? void 0 : B(t.power, "switch", "power"),
 			night_mode: t.night_mode === void 0 ? void 0 : B(t.night_mode, "select", "night_mode"),
+			resolution: t.resolution === void 0 ? void 0 : B(t.resolution, "select", "resolution"),
 			motion: t.motion === void 0 ? void 0 : B(t.motion, "switch", "motion"),
 			sensitivity: t.sensitivity === void 0 ? void 0 : B(t.sensitivity, "number", "sensitivity"),
 			entities: t.entities === void 0 ? void 0 : [...new Set(t.entities)].filter((e) => ![
 				t.power,
 				t.night_mode,
+				t.resolution,
 				t.motion,
 				t.sensitivity
 			].includes(e))
@@ -682,36 +693,36 @@ function K(e) {
 		step: r
 	};
 }
-function ln(e, t) {
+function dn(e, t) {
 	if (!Number.isFinite(e) || e < t.min || e > t.max) return !1;
 	let n = (e - t.min) / t.step;
 	return Math.abs(n - Math.round(n)) < 1e-7;
 }
-function un(e) {
+function er(e) {
 	if (!H(e) || !e.state.trim()) return;
 	let t = Number(e.state), n = K(e);
-	return n && ln(t, n) ? t : void 0;
+	return n && dn(t, n) ? t : void 0;
 }
-async function dn(e, t, n) {
+async function tr(e, t, n) {
 	let r = V(e, t);
 	if (typeof n != "boolean" || !t || !/^switch\.[a-z0-9_]+$/.test(t) || !G(r)) throw Error("Switch control is unavailable.");
 	await e.callService("switch", n ? "turn_on" : "turn_off", { entity_id: t });
 }
-async function er(e, t, n) {
-	await dn(e, t.controls.power, n);
-}
-async function tr(e, t, n) {
-	await dn(e, t.controls.motion, n);
-}
 async function nr(e, t, n) {
+	await tr(e, t.controls.power, n);
+}
+async function rr(e, t, n) {
+	await tr(e, t.controls.motion, n);
+}
+async function ir(e, t, n) {
 	let r = t.controls.sensitivity, i = V(e, r), a = K(i);
-	if (!r || !/^number\.[a-z0-9_]+$/.test(r) || un(i) === void 0 || !a || !ln(n, a)) throw Error("Sensitivity value is unavailable.");
+	if (!r || !/^number\.[a-z0-9_]+$/.test(r) || er(i) === void 0 || !a || !dn(n, a)) throw Error("Sensitivity value is unavailable.");
 	await e.callService("number", "set_value", {
 		entity_id: r,
 		value: n
 	});
 }
-async function rr(e, t, n) {
+async function ar(e, t, n) {
 	let r = t.controls.night_mode, i = V(e, r);
 	if (!r || !/^select\.[a-z0-9_]+$/.test(r) || !H(i) || !W(i).includes(i.state) || !W(i).includes(n)) throw Error("Night mode option is unavailable.");
 	await e.callService("select", "select_option", {
@@ -720,19 +731,19 @@ async function rr(e, t, n) {
 	});
 }
 // src/ha/console-config.ts
-async function ir(e) {
+async function or(e) {
 	if (!e.callWS) throw Error("Camera Console integration unavailable.");
 	let t = await e.callWS({ type: "ha_camera_console/config" });
 	if (!t || typeof t != "object" || Array.isArray(t)) throw Error("Invalid Camera Console configuration.");
 	let n = {};
 	for (let [e, r] of Object.entries(t)) {
-		let t = cn(r);
+		let t = un(r);
 		if (t.camera !== e) throw Error("Invalid camera binding.");
 		n[e] = t;
 	}
 	return n;
 }
-function ar(e, t) {
+function sr(e, t) {
 	return e.connection?.subscribeMessage(t, { type: "ha_camera_console/subscribe" });
 }
 // src/ha/media.ts
@@ -747,12 +758,7 @@ function J(e, t, n) {
 	let r = V(e, t.camera)?.attributes.supported_features;
 	return typeof r == "number" && Number.isInteger(r) && !!(r & 2);
 }
-function or(e, t, n = /* @__PURE__ */ new Date(), r = crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(2))) {
-	if (!/^camera\.[a-z0-9_]+$/.test(e) || !["snapshot", "recording"].includes(t) || !Number.isFinite(n.getTime()) || r.length !== 2) throw Error("Invalid media filename inputs.");
-	let i = n.toISOString().replace(/[-:.]/g, ""), a = Array.from(r, (e) => e.toString(16).padStart(8, "0")).join(""), o = t === "snapshot" ? "jpg" : "mp4";
-	return `/media/ha_camera_console_${e.slice(7)}_${i}_${a}.${o}`;
-}
-var sr = class {
+var cr = class {
 	constructor() {
 		this.active = /* @__PURE__ */ new Set();
 	}
@@ -762,51 +768,57 @@ var sr = class {
 	async save(e, t, n, r = 30) {
 		if (!J(e, t, n) || this.busy(t.camera)) throw Error("Media operation is unavailable.");
 		if (!q.includes(r)) throw Error("Invalid recording duration.");
-		let i = or(t.camera, n);
 		this.active.add(t.camera);
-		let a;
+		let i;
 		try {
+			if (!e.callWS) throw Error("Media preparation is unavailable.");
+			let { filename: a } = await e.callWS({
+				type: "ha_camera_console/prepare_media",
+				camera: t.camera,
+				operation: n
+			});
+			if (!a || !J(e, t, n)) throw Error("Media operation is unavailable.");
 			let o = n === "recording" ? new Promise((e) => {
-				a = setTimeout(e, r * 1e3);
+				i = setTimeout(e, r * 1e3);
 			}) : Promise.resolve();
 			return await e.callService("camera", n === "snapshot" ? "snapshot" : "record", {
 				entity_id: t.camera,
-				filename: i,
+				filename: a,
 				...n === "recording" ? {
 					duration: r,
 					lookback: 0
 				} : {}
-			}), await o, i;
+			}), await o, a;
 		} finally {
-			clearTimeout(a), this.active.delete(t.camera);
+			clearTimeout(i), this.active.delete(t.camera);
 		}
 	}
-}, 
+},
 // src/ha/ptz.ts
-Y = [
+lr = [
 	"left",
 	"right",
 	"up",
 	"down",
 	"zoom_in",
 	"zoom_out"
-], X = [
+], ur = [
 	"left",
 	"right",
 	"up",
 	"down"
 ];
-function Z(e, t, n) {
+function dr(e, t, n) {
 	if (!U(e, t) || !t.ptz) return !1;
 	if (t.ptz.adapter === "onvif") return !0;
-	if (!X.includes(n)) return !1;
+	if (!ur.includes(n)) return !1;
 	let r = e?.states[t.ptz.buttons[n]];
 	return !!r && r.state !== "unavailable";
 }
-function Q(e, t) {
-	return Y.some((n) => Z(e, t, n));
+function Y(e, t) {
+	return lr.some((n) => dr(e, t, n));
 }
-var cr = class {
+var ei = class {
 	constructor() {
 		this.active = !1, this.cancelled = !1;
 	}
@@ -836,9 +848,9 @@ var cr = class {
 	stop() {
 		return !this.active || !this.adapter ? Promise.resolve() : (this.cancelled = !0, clearTimeout(this.timer), this.finish?.(), this.stopping ||= this.adapter.stop(), this.stopping);
 	}
-}, 
+},
 // src/strings.ts
-$ = {
+X = {
 	open: "Open camera console",
 	close: "Close console",
 	showControls: "Show controls",
@@ -851,6 +863,11 @@ $ = {
 	controls: "Camera controls",
 	power: "Camera power",
 	nightMode: "Night mode",
+	resolution: "Resolution",
+	mute: "Mute stream",
+	unmute: "Unmute stream",
+	microphone: "Send microphone audio",
+	stopMicrophone: "Stop microphone audio",
 	motion: "Motion detection",
 	sensitivity: "Motion sensitivity",
 	requestPending: "Sending request to Home Assistant…",
@@ -876,9 +893,64 @@ $ = {
 		zoom_in: "Zoom in",
 		zoom_out: "Zoom out"
 	}
-}, 
+},
+// node_modules/lit-html/directives/unsafe-html.js
+Z = class extends an {
+	constructor(e) {
+		if (super(e), this.it = j, e.type !== nn.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
+	}
+	render(e) {
+		if (e === j || e == null) return this._t = void 0, this.it = e;
+		if (e === A) return e;
+		if (typeof e != "string") throw Error(this.constructor.directiveName + "() called with a non-string value");
+		if (e === this.it) return this._t;
+		this.it = e;
+		let t = [e];
+		return t.raw = t, this._t = {
+			_$litType$: this.constructor.resultType,
+			strings: t,
+			values: []
+		};
+	}
+};
+Z.directiveName = "unsafeHTML", Z.resultType = 1;
+// node_modules/lit-html/directives/unsafe-svg.js
+var Q = class extends Z {};
+Q.directiveName = "unsafeSVG", Q.resultType = 2;
+var ti = rn(Q),
+// src/icons.ts
+ni = {
+	"close-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"368\" y1=\"368\" x2=\"144\" y2=\"144\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"368\" y1=\"144\" x2=\"144\" y2=\"368\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"refresh-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M320,146s24.36-12-64-12A160,160,0,1,0,416,294\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><polyline points=\"256 58 336 138 256 218\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"eye-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M255.66,112c-77.94,0-157.89,45.11-220.83,135.33a16,16,0,0,0-.27,17.77C82.92,340.8,161.8,400,255.66,400,348.5,400,429,340.62,477.45,264.75a16.14,16.14,0,0,0,0-17.47C428.89,172.28,347.8,112,255.66,112Z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><circle cx=\"256\" cy=\"256\" r=\"80\" style=\"fill:none;stroke:currentColor;stroke-miterlimit:10;stroke-width:32px\"/></svg>",
+	"eye-off-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M432,448a15.92,15.92,0,0,1-11.31-4.69l-352-352A16,16,0,0,1,91.31,68.69l352,352A16,16,0,0,1,432,448Z\"/><path d=\"M255.66,384c-41.49,0-81.5-12.28-118.92-36.5-34.07-22-64.74-53.51-88.7-91l0-.08c19.94-28.57,41.78-52.73,65.24-72.21a2,2,0,0,0,.14-2.94L93.5,161.38a2,2,0,0,0-2.71-.12c-24.92,21-48.05,46.76-69.08,76.92a31.92,31.92,0,0,0-.64,35.54c26.41,41.33,60.4,76.14,98.28,100.65C162,402,207.9,416,255.66,416a239.13,239.13,0,0,0,75.8-12.58,2,2,0,0,0,.77-3.31l-21.58-21.58a4,4,0,0,0-3.83-1A204.8,204.8,0,0,1,255.66,384Z\"/><path d=\"M490.84,238.6c-26.46-40.92-60.79-75.68-99.27-100.53C349,110.55,302,96,255.66,96a227.34,227.34,0,0,0-74.89,12.83,2,2,0,0,0-.75,3.31l21.55,21.55a4,4,0,0,0,3.88,1A192.82,192.82,0,0,1,255.66,128c40.69,0,80.58,12.43,118.55,37,34.71,22.4,65.74,53.88,89.76,91a.13.13,0,0,1,0,.16,310.72,310.72,0,0,1-64.12,72.73,2,2,0,0,0-.15,2.95l19.9,19.89a2,2,0,0,0,2.7.13,343.49,343.49,0,0,0,68.64-78.48A32.2,32.2,0,0,0,490.84,238.6Z\"/><path d=\"M256,160a95.88,95.88,0,0,0-21.37,2.4,2,2,0,0,0-1,3.38L346.22,278.34a2,2,0,0,0,3.38-1A96,96,0,0,0,256,160Z\"/><path d=\"M165.78,233.66a2,2,0,0,0-3.38,1,96,96,0,0,0,115,115,2,2,0,0,0,1-3.38Z\"/></svg>",
+	"power-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M378,108a191.41,191.41,0,0,1,70,148c0,106-86,192-192,192S64,362,64,256a192,192,0,0,1,69-148\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"256\" y1=\"64\" x2=\"256\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"volume-high-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M126,192H56a8,8,0,0,0-8,8V312a8,8,0,0,0,8,8h69.65a15.93,15.93,0,0,1,10.14,3.54l91.47,74.89A8,8,0,0,0,240,392V120a8,8,0,0,0-12.74-6.43l-91.47,74.89A15,15,0,0,1,126,192Z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><path d=\"M320,320c9.74-19.38,16-40.84,16-64,0-23.48-6-44.42-16-64\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><path d=\"M368,368c19.48-33.92,32-64.06,32-112s-12-77.74-32-112\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><path d=\"M416,416c30-46,48-91.43,48-160S446,143,416,96\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"volume-mute-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"416\" y1=\"432\" x2=\"64\" y2=\"80\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><path d=\"M224,136.92v33.8a4,4,0,0,0,1.17,2.82l24,24a4,4,0,0,0,6.83-2.82V120.57a24.53,24.53,0,0,0-12.67-21.72,23.91,23.91,0,0,0-25.55,1.83,8.27,8.27,0,0,0-.66.51l-31.94,26.15a4,4,0,0,0-.29,5.92l17.05,17.06a4,4,0,0,0,5.37.26Z\"/><path d=\"M224,375.08l-78.07-63.92A32,32,0,0,0,125.65,304H64V208h50.72a4,4,0,0,0,2.82-6.83l-24-24A4,4,0,0,0,90.72,176H56a24,24,0,0,0-24,24V312a24,24,0,0,0,24,24h69.76l91.36,74.8a8.27,8.27,0,0,0,.66.51A23.93,23.93,0,0,0,243.63,413,24.49,24.49,0,0,0,256,391.45V341.28a4,4,0,0,0-1.17-2.82l-24-24a4,4,0,0,0-6.83,2.82ZM125.82,336Z\"/><path d=\"M352,256c0-24.56-5.81-47.88-17.75-71.27a16,16,0,0,0-28.5,14.54C315.34,218.06,320,236.62,320,256q0,4-.31,8.13a8,8,0,0,0,2.32,6.25l19.66,19.67a4,4,0,0,0,6.75-2A146.89,146.89,0,0,0,352,256Z\"/><path d=\"M416,256c0-51.19-13.08-83.89-34.18-120.06a16,16,0,0,0-27.64,16.12C373.07,184.44,384,211.83,384,256c0,23.83-3.29,42.88-9.37,60.65a8,8,0,0,0,1.9,8.26l16.77,16.76a4,4,0,0,0,6.52-1.27C410.09,315.88,416,289.91,416,256Z\"/><path d=\"M480,256c0-74.26-20.19-121.11-50.51-168.61a16,16,0,1,0-27,17.22C429.82,147.38,448,189.5,448,256c0,47.45-8.9,82.12-23.59,113a4,4,0,0,0,.77,4.55L443,391.39a4,4,0,0,0,6.4-1C470.88,348.22,480,307,480,256Z\"/></svg>",
+	"mic-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"192\" y1=\"448\" x2=\"320\" y2=\"448\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><path d=\"M384,208v32c0,70.4-57.6,128-128,128h0c-70.4,0-128-57.6-128-128V208\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"256\" y1=\"368\" x2=\"256\" y2=\"448\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><path d=\"M256,64a63.68,63.68,0,0,0-64,64V239c0,35.2,29,65,64,65s64-29,64-65V128C320,92,292,64,256,64Z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"mic-off-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"432\" y1=\"400\" x2=\"96\" y2=\"64\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><path d=\"M400,240V208.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,368,208v32a111.58,111.58,0,0,1-2.45,23.31,4.05,4.05,0,0,0,1.07,3.69l21.82,21.81a2,2,0,0,0,3.29-.72A143.27,143.27,0,0,0,400,240Z\"/><path d=\"M256,352A112.36,112.36,0,0,1,144,240V208.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,112,208v32c0,74,56.1,135.12,128,143.11V432H192.45c-8.61,0-16,6.62-16.43,15.23A16,16,0,0,0,192,464H319.55c8.61,0,16-6.62,16.43-15.23A16,16,0,0,0,320,432H272V383.11a143.08,143.08,0,0,0,52-16.22,4,4,0,0,0,.91-6.35L307,342.63a4,4,0,0,0-4.51-.78A110.78,110.78,0,0,1,256,352Z\"/><path d=\"M256,80a47.18,47.18,0,0,1,48,48v74.72a4,4,0,0,0,1.17,2.82L332.59,233a2,2,0,0,0,3.41-1.42V128.91C336,85,301,48.6,257.14,48a79.66,79.66,0,0,0-68.47,36.57,4,4,0,0,0,.54,5l19.54,19.54a2,2,0,0,0,3.25-.63A47.44,47.44,0,0,1,256,80Z\"/><path d=\"M207.27,242.9,179.41,215a2,2,0,0,0-3.41,1.42V239a80.89,80.89,0,0,0,23.45,56.9,78.55,78.55,0,0,0,77.8,21.19,2,2,0,0,0,.86-3.35L253.2,288.83a4.08,4.08,0,0,0-2.42-1.15c-21.65-2.52-39.48-20.44-42.37-42.43A4,4,0,0,0,207.27,242.9Z\"/></svg>",
+	"camera-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M350.54,148.68l-26.62-42.06C318.31,100.08,310.62,96,302,96H210c-8.62,0-16.31,4.08-21.92,10.62l-26.62,42.06C155.85,155.23,148.62,160,140,160H80a32,32,0,0,0-32,32V384a32,32,0,0,0,32,32H432a32,32,0,0,0,32-32V192a32,32,0,0,0-32-32H373C364.35,160,356.15,155.23,350.54,148.68Z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><circle cx=\"256\" cy=\"272\" r=\"80\" style=\"fill:none;stroke:currentColor;stroke-miterlimit:10;stroke-width:32px\"/><polyline points=\"124 158 124 136 100 136 100 158\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"videocam-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M374.79,308.78,457.5,367A16,16,0,0,0,480,352.38V159.62A16,16,0,0,0,457.5,145l-82.71,58.22A16,16,0,0,0,368,216.3v79.4A16,16,0,0,0,374.79,308.78Z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><path d=\"M268,384H84a52.15,52.15,0,0,1-52-52V180a52.15,52.15,0,0,1,52-52H268.48A51.68,51.68,0,0,1,320,179.52V332A52.15,52.15,0,0,1,268,384Z\" style=\"fill:none;stroke:currentColor;stroke-miterlimit:10;stroke-width:32px\"/></svg>",
+	"stop-outline": "<svg    viewBox=\"0 0 512 512\"><rect x=\"96\" y=\"96\" width=\"320\" height=\"320\" rx=\"24\" ry=\"24\" style=\"fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"sunny-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"256\" y1=\"48\" x2=\"256\" y2=\"96\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><line x1=\"256\" y1=\"416\" x2=\"256\" y2=\"464\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><line x1=\"403.08\" y1=\"108.92\" x2=\"369.14\" y2=\"142.86\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><line x1=\"142.86\" y1=\"369.14\" x2=\"108.92\" y2=\"403.08\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><line x1=\"464\" y1=\"256\" x2=\"416\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><line x1=\"96\" y1=\"256\" x2=\"48\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><line x1=\"403.08\" y1=\"403.08\" x2=\"369.14\" y2=\"369.14\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><line x1=\"142.86\" y1=\"142.86\" x2=\"108.92\" y2=\"108.92\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><circle cx=\"256\" cy=\"256\" r=\"80\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/></svg>",
+	"moon-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M160,136c0-30.62,4.51-61.61,16-88C99.57,81.27,48,159.32,48,248c0,119.29,96.71,216,216,216,88.68,0,166.73-51.57,200-128-26.39,11.49-57.38,16-88,16C256.71,352,160,255.29,160,136Z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"contrast-outline": "<svg    viewBox=\"0 0 512 512\"><circle cx=\"256\" cy=\"256\" r=\"208\" style=\"fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:32px\"/><path d=\"M256,464C141.12,464,48,370.88,48,256S141.12,48,256,48Z\"/></svg>",
+	"add-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"256\" y1=\"112\" x2=\"256\" y2=\"400\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"400\" y1=\"256\" x2=\"112\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"remove-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"400\" y1=\"256\" x2=\"112\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"arrow-up-outline": "<svg    viewBox=\"0 0 512 512\"><polyline points=\"112 244 256 100 400 244\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/><line x1=\"256\" y1=\"120\" x2=\"256\" y2=\"412\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/></svg>",
+	"arrow-down-outline": "<svg    viewBox=\"0 0 512 512\"><polyline points=\"112 268 256 412 400 268\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/><line x1=\"256\" y1=\"392\" x2=\"256\" y2=\"100\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/></svg>",
+	"arrow-back-outline": "<svg    viewBox=\"0 0 512 512\"><polyline points=\"244 400 100 256 244 112\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/><line x1=\"120\" y1=\"256\" x2=\"412\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/></svg>",
+	"arrow-forward-outline": "<svg    viewBox=\"0 0 512 512\"><polyline points=\"268 112 412 256 268 400\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/><line x1=\"392\" y1=\"256\" x2=\"100\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:48px\"/></svg>",
+	"options-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"368\" y1=\"128\" x2=\"448\" y2=\"128\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"64\" y1=\"128\" x2=\"304\" y2=\"128\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"368\" y1=\"384\" x2=\"448\" y2=\"384\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"64\" y1=\"384\" x2=\"304\" y2=\"384\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"208\" y1=\"256\" x2=\"448\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"64\" y1=\"256\" x2=\"144\" y2=\"256\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><circle cx=\"336\" cy=\"128\" r=\"32\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><circle cx=\"176\" cy=\"256\" r=\"32\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><circle cx=\"336\" cy=\"384\" r=\"32\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
+	"videocam-off-outline": "<svg  viewBox=\"0 0 512 512\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"32\" stroke-linejoin=\"round\" d=\"M374.79,308.78,457.5,367A16,16,0,0,0,480,352.38V159.62A16,16,0,0,0,457.5,145l-82.71,58.22A16,16,0,0,0,368,216.3v79.4A16,16,0,0,0,374.79,308.78Z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"32\" stroke-miterlimit=\"10\" d=\"M50.19,140.57A51.94,51.94,0,0,0,32,180V332a52.15,52.15,0,0,0,52,52H268a51.6,51.6,0,0,0,22-4.9\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"32\" stroke-miterlimit=\"10\" d=\"M208,128h60.48A51.68,51.68,0,0,1,320,179.52V248\"/><line fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"32\" stroke-miterlimit=\"10\" x1=\"416\" y1=\"416\" x2=\"80\" y2=\"80\"/></svg>",
+	cctv: "<svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6.03 12.03L8.03 15.5L5.5 18.68L2 12.62L6.03 12.03M17 18V15.29C17.88 14.9 18.5 14.03 18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L8.31 9C7.36 9.53 7.03 10.75 7.58 11.71L9.08 14.31C9.63 15.26 10.86 15.59 11.81 15.04L13.69 13.96C13.94 14.55 14.41 15.03 15 15.29V18C15 19.1 15.9 20 17 20H22V18H17Z\"/></svg>",
+	"cctv-off": "<svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M20.84 22.73L18.11 20H17C15.9 20 15 19.1 15 18V16.89L12.66 14.55L11.81 15.04C10.86 15.59 9.63 15.26 9.08 14.31L7.58 11.71C7.18 11 7.25 10.18 7.68 9.57L1.11 3L2.39 1.73L22.11 21.46L20.84 22.73M18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L10.77 7.57L17.86 14.66C18.26 14.22 18.5 13.64 18.5 13M2 12.62L5.5 18.68L8.03 15.5L6.03 12.03L2 12.62Z\"/></svg>"
+};
+function $(e) {
+	return ti(ni[e].replace("<svg ", "<svg fill=\"currentColor\" "));
+}
 // src/ha/camera-player.ts
-lr = class extends R {
+var ri = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -887,7 +959,8 @@ lr = class extends R {
 				type: Boolean,
 				reflect: !0
 			},
-			failed: { state: !0 }
+			failed: { state: !0 },
+			muted: { type: Boolean }
 		};
 	}
 	static {
@@ -928,20 +1001,20 @@ lr = class extends R {
   `;
 	}
 	constructor() {
-		super(), this.generation = 0, this.entity = "", this.live = !1, this.failed = !1;
+		super(), this.generation = 0, this.twoWay = !1, this.entity = "", this.live = !1, this.muted = !0, this.failed = !1;
 	}
 	updated(e) {
-		e.has("entity") || e.has("live") ? this.mountCard() : e.has("hass") && this.card && this.hass && (this.card.hass = this.hass);
+		e.has("muted") && this.stream && this.applyMute(), e.has("entity") || e.has("live") ? this.mountCard() : e.has("hass") && this.card && this.hass && (this.card.hass = this.hass);
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this.generation++, this.card?.remove(), this.card = void 0;
+		super.disconnectedCallback(), this.generation++, this.stream = void 0, this.card?.remove(), this.card = void 0;
 	}
 	connectedCallback() {
 		super.connectedCallback(), this.hasUpdated && this.mountCard();
 	}
 	async mountCard() {
 		let e = ++this.generation;
-		if (this.card?.remove(), this.card = void 0, this.failed = !1, this.entity && this.hass) try {
+		if (this.card?.remove(), this.card = void 0, this.stream = void 0, this.twoWay = !1, this.failed = !1, this.entity && this.hass) try {
 			if (!window.loadCardHelpers) throw Error("Home Assistant card helpers are unavailable.");
 			let t = await window.loadCardHelpers();
 			if (e !== this.generation || !this.isConnected || !this.hass) return;
@@ -950,16 +1023,52 @@ lr = class extends R {
 				entity: this.entity,
 				camera_view: this.live ? "live" : "auto",
 				fit_mode: "contain",
-				...this.live ? { aspect_ratio: "16:9" } : {},
+				aspect_ratio: "16:9",
 				show_name: !1,
 				show_state: !1,
 				tap_action: { action: "none" },
 				hold_action: { action: "none" }
 			});
-			n.hass = this.hass, this.card = n, this.renderRoot.querySelector(".player")?.append(n);
+			this.live && (n.addEventListener("camera-capabilities-changed", (e) => {
+				let t = e.detail;
+				this.twoWay = t?.capabilities?.two_way_audio === !0, this.captureStream(e);
+			}), n.addEventListener("camera-stream-status-changed", (e) => {
+				this.captureStream(e);
+				let t = e.detail;
+				this.audioState(t?.hasAudio === !0, this.twoWay && t?.type === "web_rtc");
+			}), n.addEventListener("microphone-changed", (e) => {
+				this.audioState(void 0, void 0, e.detail?.state);
+			})), n.hass = this.hass, this.card = n, this.renderRoot.querySelector(".player")?.append(n);
 		} catch {
 			e === this.generation && (this.failed = !0);
 		}
+	}
+	captureStream(e) {
+		let t = e.composedPath().find((e) => e instanceof HTMLElement && e.localName === "ha-camera-stream");
+		t && (this.stream = t, this.applyMute());
+	}
+	applyMute() {
+		if (!this.stream) return;
+		this.stream.muted = this.muted;
+		let e = this.stream.videoElement;
+		e && (e.muted = this.muted, this.muted || e.play().catch(() => {}));
+	}
+	setMuted(e) {
+		this.muted = e, this.applyMute();
+	}
+	async toggleMicrophone() {
+		await this.stream?.toggleMicrophone?.();
+	}
+	audioState(e, t, n) {
+		this.dispatchEvent(new CustomEvent("console-audio-state", {
+			detail: {
+				hasAudio: e,
+				twoWay: t === void 0 ? void 0 : !!this.stream?.toggleMicrophone && t,
+				microphone: n
+			},
+			bubbles: !0,
+			composed: !0
+		}));
 	}
 	retry() {
 		this.mountCard();
@@ -974,9 +1083,9 @@ lr = class extends R {
     `;
 	}
 };
-customElements.get("ha-console-camera-player") || customElements.define("ha-console-camera-player", lr);
+customElements.get("ha-console-camera-player") || customElements.define("ha-console-camera-player", ri);
 // src/ha/entity-controls.ts
-var ur = class extends R {
+var ii = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1147,9 +1256,9 @@ var ur = class extends R {
               <button @click=${this.mountCard}>Retry</button>` : j}`;
 	}
 };
-customElements.get("ha-console-entity-controls") || customElements.define("ha-console-entity-controls", ur);
+customElements.get("ha-console-entity-controls") || customElements.define("ha-console-entity-controls", ii);
 // src/camera-console-editor.ts
-var dr = class extends R {
+var ai = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1183,7 +1292,7 @@ var dr = class extends R {
 	watch() {
 		if (!this.hass || this.unsubscribe) return;
 		let e = ++this.subscriptionGeneration;
-		ar(this.hass, () => void this.load())?.then((t) => {
+		sr(this.hass, () => void this.load())?.then((t) => {
 			e !== this.subscriptionGeneration || !this.isConnected ? t() : this.unsubscribe = t;
 		}).catch(() => {});
 	}
@@ -1191,7 +1300,7 @@ var dr = class extends R {
 		let e = ++this.generation;
 		try {
 			if (!this.hass) throw Error("No Home Assistant session.");
-			let t = await ir(this.hass);
+			let t = await or(this.hass);
 			if (e !== this.generation || !this.isConnected) return;
 			this.cameras = Object.keys(t).sort(), this.status = "ready";
 		} catch {
@@ -1266,9 +1375,9 @@ var dr = class extends R {
   `;
 	}
 };
-customElements.get("ha-camera-console-editor") || customElements.define("ha-camera-console-editor", dr);
+customElements.get("ha-camera-console-editor") || customElements.define("ha-camera-console-editor", ai);
 // src/camera-console.ts
-var ei = 8e3, ti = class extends R {
+var oi = 8e3, si = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1283,14 +1392,18 @@ var ei = 8e3, ti = class extends R {
 			mediaMessage: { state: !0 },
 			duration: { state: !0 },
 			requestedCamera: { state: !0 },
-			configError: { state: !0 }
+			configError: { state: !0 },
+			hasAudio: { state: !0 },
+			twoWay: { state: !0 },
+			muted: { state: !0 },
+			microphone: { state: !0 }
 		};
 	}
 	disconnectedCallback() {
 		document.removeEventListener("visibilitychange", this.onVisibility), this.clearHideTimer(), this.stopPtz(), this.subscriptionGeneration++, this.unsubscribe?.(), this.unsubscribe = void 0, super.disconnectedCallback();
 	}
 	updated(e) {
-		e.has("hass") && this.hass && !e.get("hass") ? (this.watchConfig(), this.loadConfig()) : e.has("requestedCamera") && this.hass && this.loadConfig(), this.config && !Q(this.hass, this.config) && this.stopPtz();
+		e.has("hass") && this.hass && !e.get("hass") ? (this.watchConfig(), this.loadConfig()) : e.has("requestedCamera") && this.hass && this.loadConfig(), this.config && !Y(this.hass, this.config) && this.stopPtz();
 	}
 	connectedCallback() {
 		super.connectedCallback(), this.hasUpdated && this.hass && (this.watchConfig(), this.loadConfig()), document.addEventListener("visibilitychange", this.onVisibility);
@@ -1299,7 +1412,7 @@ var ei = 8e3, ti = class extends R {
 		let e = this.hass;
 		if (!e || this.unsubscribe) return;
 		let t = ++this.subscriptionGeneration;
-		ar(e, () => void this.loadConfig())?.then((e) => {
+		sr(e, () => void this.loadConfig())?.then((e) => {
 			t !== this.subscriptionGeneration || !this.isConnected ? e() : this.unsubscribe = e;
 		}).catch(() => {});
 	}
@@ -1307,7 +1420,7 @@ var ei = 8e3, ti = class extends R {
 		let e = ++this.loadGeneration, t = this.hass, n = this.requestedCamera;
 		if (!t || !n) return !1;
 		try {
-			let r = await ir(t);
+			let r = await or(t);
 			if (e !== this.loadGeneration || !this.isConnected) return !1;
 			let i = r[n], a = i && this.cardName ? {
 				...i,
@@ -1323,16 +1436,16 @@ var ei = 8e3, ti = class extends R {
 			x: 0,
 			y: 0
 		}), this.ptz.busy && this.ptz.stop().catch(() => {
-			this.feedback = $.actionFailed;
+			this.feedback = X.actionFailed;
 		});
 	}
 	async movePtz(e) {
-		if (!this.config || !this.hass || !this.opened || !Z(this.hass, this.config, e) || this.ptz.busy) return !1;
+		if (!this.config || !this.hass || !this.opened || !dr(this.hass, this.config, e) || this.ptz.busy) return !1;
 		this.feedback = "";
 		let t = this.ptz.move(this.config.ptz?.adapter === "buttons" ? function(e, t) {
 			return {
 				move(n) {
-					if (!X.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Unsupported direction."));
+					if (!ur.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Unsupported direction."));
 					let r = t[n];
 					return !/^button\.[a-z0-9_]+$/.test(r) || !e.states[r] || e.states[r]?.state === "unavailable" ? Promise.reject(/* @__PURE__ */ Error("Movement button unavailable.")) : e.callService("button", "press", { entity_id: r });
 				},
@@ -1344,7 +1457,7 @@ var ei = 8e3, ti = class extends R {
 			if (!/^camera\.[a-z0-9_]+$/.test(t)) throw Error("Invalid camera.");
 			return {
 				move(n) {
-					if (!Y.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Invalid direction."));
+					if (!lr.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Invalid direction."));
 					let r = n === "left" || n === "right" ? "pan" : n === "up" || n === "down" ? "tilt" : "zoom", i = n === "zoom_in" ? "ZOOM_IN" : n === "zoom_out" ? "ZOOM_OUT" : n.toUpperCase(), a = r === "zoom";
 					return e.callService("onvif", "ptz", {
 						entity_id: t,
@@ -1367,18 +1480,18 @@ var ei = 8e3, ti = class extends R {
 		try {
 			return await t, !0;
 		} catch {
-			return this.feedback = $.actionFailed, !1;
+			return this.feedback = X.actionFailed, !1;
 		} finally {
 			this.requestUpdate();
 		}
 	}
 	constructor() {
-		super(), this.media = new sr(), this.configRevision = 0, this.loadGeneration = 0, this.subscriptionGeneration = 0, this.joystickRun = 0, this.ptz = new cr(), this.onVisibility = () => {
+		super(), this.media = new cr(), this.configRevision = 0, this.loadGeneration = 0, this.subscriptionGeneration = 0, this.joystickRun = 0, this.ptz = new ei(), this.onVisibility = () => {
 			document.hidden && this.stopPtz();
 		}, this.opened = !1, this.controlsVisible = !0, this.joystickOffset = {
 			x: 0,
 			y: 0
-		}, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}, this.feedback = "", this.streamRevision = 0, this.mediaMessage = "", this.duration = 30, this.requestedCamera = "", this.configError = "";
+		}, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}, this.feedback = "", this.streamRevision = 0, this.mediaMessage = "", this.duration = 30, this.requestedCamera = "", this.configError = "", this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off";
 	}
 	setConfig(e) {
 		if (this.stopPtz(), this.loadGeneration++, this.opened && this.closeConsole(), typeof e == "object" && e && "camera" in e && e.camera === "") {
@@ -1392,7 +1505,7 @@ var ei = 8e3, ti = class extends R {
 			"media",
 			"assume_always_on"
 		].some((t) => t in e)) throw Error("Configure camera controls in the Camera Console integration.");
-		let t = cn({
+		let t = un({
 			camera: e.camera,
 			..."name" in e ? { name: e.name } : {}
 		});
@@ -1405,9 +1518,9 @@ var ei = 8e3, ti = class extends R {
 		this.requestUpdate();
 		try {
 			let e = await i;
-			r === this.configRevision && (this.mediaMessage = `${$.mediaSaved} ${e}`);
+			r === this.configRevision && (this.mediaMessage = `${X.mediaSaved} ${e}`);
 		} catch {
-			r === this.configRevision && (this.mediaMessage = $.actionFailed);
+			r === this.configRevision && (this.mediaMessage = X.actionFailed);
 		} finally {
 			this.requestUpdate();
 		}
@@ -1416,17 +1529,12 @@ var ei = 8e3, ti = class extends R {
 		let e = this.config;
 		if (!e?.media?.snapshot && !e?.media?.recording) return j;
 		let t = this.media.busy(e.camera);
-		return k`<section class="controls media" aria-label=${$.media}>
-      <h3>${$.media}</h3>
-      ${e.media.snapshot ? k`<button
-              ?disabled=${t || !J(this.hass, e, "snapshot")}
-              @click=${() => void this.saveMedia("snapshot")}
-            >
-              ${$.snapshot}
-            </button>` : j}
+		return k`<section class="controls media" aria-label=${X.media}>
+      <h3>${X.media}</h3>
+      ${e.media.snapshot ? this.iconButton(X.snapshot, "camera-outline", () => void this.saveMedia("snapshot"), t || !J(this.hass, e, "snapshot")) : j}
       ${e.media.recording ? k`
               <label class="control"
-                >${$.duration}
+                >${X.duration}
                 <select
                   .value=${String(this.duration)}
                   ?disabled=${t}
@@ -1439,20 +1547,15 @@ var ei = 8e3, ti = class extends R {
                         value=${e}
                         ?selected=${e === this.duration}
                       >
-                        ${e} ${$.seconds}
+                        ${e} ${X.seconds}
                       </option>`)}
                 </select>
               </label>
-              <button
-                ?disabled=${t || !J(this.hass, e, "recording")}
-                @click=${() => void this.saveMedia("recording")}
-              >
-                ${$.recording}
-              </button>
-              ${J(this.hass, e, "recording") ? j : k`<small>${$.mediaUnavailable}</small>`}
+              ${this.iconButton(X.recording, "videocam-outline", () => void this.saveMedia("recording"), t || !J(this.hass, e, "recording"))}
+              ${J(this.hass, e, "recording") ? j : k`<small>${X.mediaUnavailable}</small>`}
             ` : j}
       <p role="status" aria-live="polite">
-        ${t ? $.mediaPending : this.mediaMessage}
+        ${t ? X.mediaPending : this.mediaMessage}
       </p>
     </section>`;
 	}
@@ -1469,7 +1572,7 @@ var ei = 8e3, ti = class extends R {
 		return this.renderRoot.querySelector("dialog");
 	}
 	async openConsole() {
-		this.opened || !await this.loadConfig() || this.opened || (this.feedback = "", this.controlsVisible = !0, this.opened = !0, await this.updateComplete, this.isConnected && this.dialog && !this.dialog.open && this.dialog.showModal(), this.scheduleHide());
+		this.opened || !await this.loadConfig() || this.opened || (this.feedback = "", this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off", this.controlsVisible = !0, this.opened = !0, await this.updateComplete, this.isConnected && this.dialog && !this.dialog.open && this.dialog.showModal(), this.scheduleHide());
 	}
 	clearHideTimer() {
 		clearTimeout(this.hideTimer), this.hideTimer = void 0;
@@ -1477,10 +1580,10 @@ var ei = 8e3, ti = class extends R {
 	scheduleHide() {
 		this.clearHideTimer(), this.opened && this.controlsVisible && (this.hideTimer = setTimeout(() => {
 			this.joystickPointer !== void 0 || this.renderRoot.querySelector("header :focus-visible, main :focus-visible, .joystick :focus-visible") ? this.scheduleHide() : this.hideControls();
-		}, ei));
+		}, oi));
 	}
 	hideControls(e) {
-		this.clearHideTimer(), this.stopPtz(), this.controlsVisible = !1, e?.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".reveal")?.focus());
+		this.clearHideTimer(), this.stopPtz(), (this.microphone === "on" || this.microphone === "connecting") && this.toggleMicrophone(), this.controlsVisible = !1, e?.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".reveal")?.focus());
 	}
 	showControls(e) {
 		this.controlsVisible = !0, this.scheduleHide(), e.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".close")?.focus());
@@ -1493,11 +1596,11 @@ var ei = 8e3, ti = class extends R {
 		};
 		let o = this.joystickDirection;
 		this.joystickDirection = i < 10 ? void 0 : Math.abs(n) > Math.abs(r) ? n < 0 ? "left" : "right" : r < 0 ? "up" : "down", o !== this.joystickDirection && this.ptz.busy && this.ptz.stop().catch(() => {
-			this.feedback = $.actionFailed;
+			this.feedback = X.actionFailed;
 		});
 	}
 	startJoystick(e) {
-		if (!this.config || !Q(this.hass, this.config) || this.ptz.busy || this.joystickPointer !== void 0) return;
+		if (!this.config || !Y(this.hass, this.config) || this.ptz.busy || this.joystickPointer !== void 0) return;
 		e.preventDefault(), this.joystickPointer = e.pointerId, e.currentTarget.setPointerCapture(e.pointerId), this.updateJoystick(e);
 		let t = ++this.joystickRun;
 		this.runJoystick(t);
@@ -1529,12 +1632,12 @@ var ei = 8e3, ti = class extends R {
 		try {
 			await t(), n === this.configRevision && (this.actionMessages = {
 				...this.actionMessages,
-				[e]: $.requestSent
+				[e]: X.requestSent
 			});
 		} catch {
 			n === this.configRevision && (this.actionMessages = {
 				...this.actionMessages,
-				[e]: $.actionFailed
+				[e]: X.actionFailed
 			});
 		} finally {
 			if (n === this.configRevision) {
@@ -1544,7 +1647,7 @@ var ei = 8e3, ti = class extends R {
 		}
 	}
 	controlMessage(e) {
-		let t = this.pending.has(e) ? $.requestPending : this.actionMessages[e] ?? "";
+		let t = this.pending.has(e) ? X.requestPending : this.actionMessages[e] ?? "";
 		return t ? k`<p class="control-message" role="status" aria-live="polite">
       ${t}
     </p>` : j;
@@ -1553,108 +1656,156 @@ var ei = 8e3, ti = class extends R {
 		let t = this.config;
 		if (!t) return j;
 		if (!U(this.hass, t)) {
-			let e = V(this.hass, t.camera);
-			return k`<div class="placeholder" role="status">${V(this.hass, t.controls.power)?.state === "off" || e?.state === "off" ? $.poweredOff : H(e) ? !t.controls.power && !t.assume_always_on ? $.configurePower : $.waitingForPower : $.unavailable}</div>`;
+			let e = V(this.hass, t.camera), n = V(this.hass, t.controls.power)?.state === "off" || e?.state === "off" ? X.poweredOff : H(e) ? !t.controls.power && !t.assume_always_on ? X.configurePower : X.waitingForPower : X.unavailable;
+			return k`<div class="placeholder" role="status">
+        ${n === X.poweredOff ? $("cctv-off") : $("cctv")}
+        <span>${n}</span>
+      </div>`;
 		}
-		return sn(e ? this.streamRevision : "preview", k`<ha-console-camera-player
+		return ln(e ? this.streamRevision : "preview", k`<ha-console-camera-player
         .hass=${this.hass}
         .entity=${t.camera}
         .live=${e}
+        @console-audio-state=${(t) => {
+			if (!e) return;
+			let n = t.detail;
+			n.hasAudio !== void 0 && (this.hasAudio = n.hasAudio), n.twoWay !== void 0 && (this.twoWay = n.twoWay), n.microphone !== void 0 && (this.microphone = n.microphone);
+		}}
       ></ha-console-camera-player>`);
 	}
 	cameraStatus() {
-		if (!this.config) return $.unavailable;
+		if (!this.config) return X.unavailable;
 		if (V(this.hass, this.config.controls.power)?.state === "off") return "Off";
 		let e = V(this.hass, this.config.camera);
 		return H(e) ? e.state.charAt(0).toUpperCase() + e.state.slice(1) : "Unavailable";
 	}
+	iconButton(e, t, n, r = !1, i, a) {
+		return k`<button
+      class="icon-button"
+      type="button"
+      title=${e}
+      aria-label=${e}
+      role=${a ?? "button"}
+      aria-checked=${a === "switch" ? String(i) : j}
+      aria-pressed=${a !== "switch" && i !== void 0 ? String(i) : j}
+      ?disabled=${r}
+      @click=${n}
+    >
+      ${$(t)}
+    </button>`;
+	}
+	get player() {
+		return this.renderRoot.querySelector("dialog ha-console-camera-player");
+	}
+	toggleMute() {
+		this.muted = !this.muted, this.player?.setMuted(this.muted);
+	}
+	toggleMicrophone() {
+		this.twoWay && this.player?.toggleMicrophone().catch(() => {
+			this.microphone = "denied", this.feedback = "Microphone audio could not be started.";
+		});
+	}
 	renderSwitch(e, t, n) {
 		if (!n.controls[e]) return j;
-		let r = V(t, n.controls[e]), i = G(r);
-		return k`<label class="control">
-        <span>${e === "power" ? $.power : $.motion}</span>
-        <input
-          type="checkbox"
-          role="switch"
-          .checked=${r?.state === "on"}
-          ?disabled=${!i || this.pending.has(e)}
-          @change=${(i) => {
-			let a = i.currentTarget, o = a.checked;
-			a.checked = r?.state === "on", this.runAction(e, () => e === "power" ? er(t, n, o) : tr(t, n, o));
+		let r = V(t, n.controls[e]), i = G(r), a = e === "power" ? X.power : X.motion;
+		return this.iconButton(a, e === "power" ? "power-outline" : "eye-outline", () => {
+			i && this.runAction(e, () => e === "power" ? nr(t, n, r.state !== "on") : rr(t, n, r.state !== "on"));
+		}, !i || this.pending.has(e), r?.state === "on", "switch");
+	}
+	renderSelect(e, t, n) {
+		let r = n.controls[e];
+		if (!r) return j;
+		let i = V(t, r), a = W(i), o = H(i) && a.includes(i.state), s = e === "night_mode" ? X.nightMode : X.resolution, c = {
+			on: "moon-outline",
+			night: "moon-outline",
+			off: "sunny-outline",
+			day: "sunny-outline",
+			auto: "contrast-outline"
+		};
+		return e === "night_mode" && a.length >= 2 && a.every((e) => c[e.toLowerCase()]) ? k`<div class="toolbar" role="group" aria-label=${s}>
+        ${a.map((e) => this.iconButton(`${s}: ${e}`, c[e.toLowerCase()], () => {
+			o && e !== i?.state && this.runAction("night", () => ar(t, n, e));
+		}, !o || this.pending.has("night"), e === i?.state))}
+      </div>` : k`<label class="select-control" title=${s}>
+      ${$(e === "resolution" ? "options-outline" : "moon-outline")}
+      <select
+        aria-label=${s}
+        .value=${i?.state ?? ""}
+        ?disabled=${!o || e === "night_mode" && this.pending.has("night")}
+        @change=${(s) => {
+			let c = s.currentTarget, l = c.value;
+			c.value = i?.state ?? "", a.includes(l) && (e === "night_mode" ? this.runAction("night", () => ar(t, n, l)) : o && t.callService("select", "select_option", {
+				entity_id: r,
+				option: l
+			}).catch(() => {
+				this.feedback = X.actionFailed;
+			}));
 		}}
-        />
-        ${i ? j : k`<small>${$.controlUnavailable}</small>`} </label
-      >${this.controlMessage(e)}`;
+      >
+        ${o ? j : k`<option value="">${X.controlUnavailable}</option>`}
+        ${a.map((e) => k`<option value=${e} ?selected=${e === i?.state}>${e}</option>`)}
+      </select>
+    </label>`;
 	}
 	renderControls() {
 		let e = this.config, t = this.hass;
-		if (!e || !t || !e.controls.power && !e.controls.night_mode && !e.controls.motion && !e.controls.sensitivity) return j;
-		let n = V(t, e.controls.night_mode), r = V(t, e.controls.sensitivity), i = K(r), a = un(r), o = i !== void 0 && a !== void 0, s = W(n), c = H(n) && s.includes(n.state);
-		return k`
-      <section class="controls" aria-label=${$.controls}>
-        <h3>${$.controls}</h3>
-        ${this.renderSwitch("power", t, e)}
-        ${this.renderSwitch("motion", t, e)}
-        ${e.controls.night_mode ? k` <label class="control">
-                  <span>${$.nightMode}</span>
-                  <select
-                    .value=${n?.state ?? ""}
-                    ?disabled=${!c || this.pending.has("night")}
-                    @change=${(r) => {
-			let i = r.currentTarget, a = i.value;
-			i.value = n?.state ?? "", this.runAction("night", () => rr(t, e, a));
+		if (!e || !t) return j;
+		let n = V(t, e.controls.sensitivity), r = K(n), i = er(n);
+		return !e.controls.power && !e.controls.motion && !e.controls.night_mode && !e.controls.resolution && !e.controls.sensitivity ? j : k`<section class="controls toolbar" aria-label=${X.controls}>
+      ${this.renderSwitch("power", t, e)}
+      ${this.renderSwitch("motion", t, e)}
+      ${this.renderSelect("night_mode", t, e)}
+      ${this.renderSelect("resolution", t, e)}
+      ${e.controls.sensitivity ? k`<label class="control"
+              >${X.sensitivity}
+              <input
+                aria-label=${X.sensitivity}
+                type="number"
+                .value=${i === void 0 ? "" : String(i)}
+                min=${r?.min ?? 0}
+                max=${r?.max ?? 0}
+                step=${r?.step ?? 1}
+                ?disabled=${!r || i === void 0 || this.pending.has("sensitivity")}
+                @change=${(n) => {
+			let r = n.currentTarget, a = r.valueAsNumber;
+			r.value = i === void 0 ? "" : String(i), this.runAction("sensitivity", () => ir(t, e, a));
 		}}
-                  >
-                    ${c ? j : k`<option value="">${$.controlUnavailable}</option>`}
-                    ${s.map((e) => k`<option value=${e} ?selected=${e === n?.state}>${e}</option>`)}
-                  </select>
-                </label>
-                ${this.controlMessage("night")}` : j}
-        ${e.controls.sensitivity ? k`<label class="control">
-                  <span>${$.sensitivity}</span>
-                  <input
-                    type="number"
-                    .value=${a === void 0 ? "" : String(a)}
-                    min=${i?.min ?? 0}
-                    max=${i?.max ?? 0}
-                    step=${i?.step ?? 1}
-                    ?disabled=${!o || this.pending.has("sensitivity")}
-                    @change=${(n) => {
-			let r = n.currentTarget, i = r.valueAsNumber;
-			r.value = a === void 0 ? "" : String(a), this.runAction("sensitivity", () => nr(t, e, i));
-		}}
-                  />
-                  ${o ? j : k`<small>${$.controlUnavailable}</small>`} </label
-                >${this.controlMessage("sensitivity")}` : j}
-      </section>
-    `;
+              />
+            </label>` : j}
+      ${this.controlMessage("power")} ${this.controlMessage("motion")}
+      ${this.controlMessage("night")} ${this.controlMessage("sensitivity")}
+    </section>`;
 	}
 	renderPtz() {
-		if (!this.config?.ptz) return j;
-		let e = Q(this.hass, this.config);
-		return k`<section class="controls" aria-label=${$.movement}>
-      <h3>${$.movement}</h3>
-      <div class="ptz">
-        ${(this.config.ptz.adapter === "buttons" ? X : Y).map((t) => k`<button
-              ?disabled=${!e || !Z(this.hass, this.config, t) || this.ptz.busy}
-              @click=${() => void this.movePtz(t)}
-            >
-              ${$.directions[t]}
-            </button>`)}
-        <button ?disabled=${!this.ptz.busy} @click=${this.stopPtz}>
-          ${this.config.ptz.adapter === "buttons" ? "Stop repeating" : $.stop}
-        </button>
-      </div>
+		if (this.config?.ptz?.adapter !== "onvif") return j;
+		let e = Y(this.hass, this.config);
+		return k`<section class="controls toolbar" aria-label=${X.movement}>
+      ${this.iconButton(X.directions.zoom_in, "add-outline", () => void this.movePtz("zoom_in"), !e || this.ptz.busy)}
+      ${this.iconButton(X.directions.zoom_out, "remove-outline", () => void this.movePtz("zoom_out"), !e || this.ptz.busy)}
+      ${this.iconButton(X.stop, "stop-outline", () => this.stopPtz(), !this.ptz.busy)}
     </section>`;
 	}
 	renderJoystick() {
-		if (!this.config?.ptz || !Q(this.hass, this.config)) return j;
+		if (!this.config?.ptz || !Y(this.hass, this.config)) return j;
 		let e = (e) => {
 			e.pointerId === this.joystickPointer && this.stopPtz();
 		};
 		return k`<div
       class="joystick"
-      aria-hidden="true"
+      role="group"
+      tabindex="0"
+      aria-label="Camera joystick. Use arrow keys to move."
+      @keydown=${(e) => {
+			let t = {
+				ArrowLeft: "left",
+				ArrowRight: "right",
+				ArrowUp: "up",
+				ArrowDown: "down"
+			}[e.key];
+			t && (e.preventDefault(), this.movePtz(t));
+		}}
+      @keyup=${() => this.stopPtz()}
+      @blur=${() => this.stopPtz()}
       @pointerdown=${this.startJoystick}
       @pointermove=${(e) => {
 			e.pointerId === this.joystickPointer && this.updateJoystick(e);
@@ -1685,23 +1836,21 @@ var ei = 8e3, ti = class extends R {
         ${!this.opened && e.controls.power ? this.controlMessage("power") : j}
         <button
           class="open"
-          aria-label=${$.open + ": " + n}
+          aria-label=${X.open + ": " + n}
           @click=${this.openConsole}
         ></button>
         ${e.controls.power && !this.opened ? k`<button
                 class="preview-power"
                 role="switch"
-                aria-label=${$.power + ": " + n}
+                aria-label=${X.power + ": " + n}
                 aria-checked=${String(r?.state === "on")}
                 ?disabled=${!this.hass || !G(r) || this.pending.has("power")}
                 @click=${() => {
 			let t = this.hass;
-			t && G(r) && this.runAction("power", () => er(t, e, r.state !== "on"));
+			t && G(r) && this.runAction("power", () => nr(t, e, r.state !== "on"));
 		}}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2v10m-5.7-7.7a9 9 0 1 0 11.4 0" />
-                </svg>
+                ${$("power-outline")}
               </button>` : j}
       </ha-card>
       <dialog
@@ -1717,32 +1866,35 @@ var ei = 8e3, ti = class extends R {
                 <div class="view">${this.renderView(!0)}</div>
                 ${this.controlsVisible ? j : k`<button
                         class="reveal"
-                        aria-label=${$.showControls}
+                        aria-label=${X.showControls}
                         @click=${this.showControls}
                       ></button>`}
                 <header ?hidden=${!this.controlsVisible}>
-                  <button class="close" autofocus @click=${this.closeConsole}>
-                    ${$.close}
+                  <button
+                    class="icon-button close"
+                    autofocus
+                    title=${X.close}
+                    aria-label=${X.close}
+                    @click=${this.closeConsole}
+                  >
+                    ${$("close-outline")}
                   </button>
                   <div class="heading">
                     <h2 id="console-title">${n}</h2>
                     <span>${this.cameraStatus()}</span>
                   </div>
-                  ${U(this.hass, e) ? k`<button @click=${() => this.streamRevision++}>
-                          ${$.retry}
-                        </button>` : j}
-                  <button
-                    aria-expanded=${String(this.controlsVisible)}
-                    aria-controls="console-controls"
-                    @click=${this.hideControls}
-                  >
-                    ${$.hideControls}
-                  </button>
+                  ${U(this.hass, e) ? this.iconButton(X.retry, "refresh-outline", () => {
+			this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off", this.streamRevision++;
+		}) : j}
+                  ${this.hasAudio ? this.iconButton(this.muted ? X.unmute : X.mute, this.muted ? "volume-mute-outline" : "volume-high-outline", () => this.toggleMute(), !1, !this.muted) : j}
+                  ${this.twoWay ? this.iconButton(this.microphone === "on" || this.microphone === "connecting" ? X.stopMicrophone : X.microphone, this.microphone === "on" || this.microphone === "connecting" ? "mic-outline" : "mic-off-outline", () => this.toggleMicrophone(), this.microphone === "denied", this.microphone === "on") : j}
+                  ${this.iconButton(X.hideControls, "eye-off-outline", () => this.hideControls())}
                 </header>
                 ${this.controlsVisible ? this.renderJoystick() : j}
                 <main
                   id="console-controls"
-                  aria-label=${$.controls}
+                  class=${this.config?.ptz && Y(this.hass, this.config) ? "with-joystick" : ""}
+                  aria-label=${X.controls}
                   ?hidden=${!this.controlsVisible}
                   @scroll=${this.scheduleHide}
                 >
@@ -1774,6 +1926,17 @@ var ei = 8e3, ti = class extends R {
     }
     .preview {
       pointer-events: none;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--secondary-background-color, #222);
+    }
+    .preview ha-console-camera-player {
+      height: 100%;
+    }
+    .preview .placeholder {
+      height: 100%;
+      min-height: 0;
+      box-sizing: border-box;
     }
     .caption {
       display: flex;
@@ -1977,10 +2140,17 @@ var ei = 8e3, ti = class extends R {
     .placeholder {
       display: grid;
       place-items: center;
+      align-content: center;
+      gap: 0.4rem;
       min-height: 120px;
       padding: 1rem;
       color: var(--secondary-text-color, #666);
       background: var(--secondary-background-color, #eee);
+    }
+    .placeholder svg {
+      width: 40px;
+      height: 40px;
+      opacity: 0.75;
     }
     .view .placeholder {
       width: 100%;
@@ -2028,8 +2198,7 @@ var ei = 8e3, ti = class extends R {
       position: absolute;
       z-index: 2;
       left: 1rem;
-      top: 42%;
-      transform: translateY(-50%);
+      bottom: 1rem;
       display: grid;
       place-items: center;
       width: clamp(76px, 16vmin, 112px);
@@ -2040,6 +2209,46 @@ var ei = 8e3, ti = class extends R {
       touch-action: none;
       user-select: none;
       cursor: grab;
+    }
+    main.with-joystick {
+      left: clamp(94px, 19vmin, 132px);
+    }
+    .icon-button {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      padding: 9px;
+      border-radius: 50%;
+      color: #fff;
+      background: #222c;
+      border-color: #ffffff60;
+    }
+    .icon-button svg,
+    .select-control svg {
+      width: 100%;
+      height: 100%;
+    }
+    .icon-button[aria-checked="true"],
+    .icon-button[aria-pressed="true"] {
+      background: #167da5;
+      border-color: #70d7f0;
+    }
+    .icon-button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .toolbar,
+    .select-control {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .select-control svg {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
     }
     .joystick span {
       width: 34%;
@@ -2099,14 +2308,14 @@ var ei = 8e3, ti = class extends R {
     }
     @media (max-width: 520px) {
       header {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         padding: 0.6rem;
         gap: 0.5rem;
       }
       header .heading {
-        grid-column: 1 / -1;
-        grid-row: 1;
+        flex: 1 1 100%;
+        order: -1;
       }
       header button {
         min-width: 0;
@@ -2131,7 +2340,7 @@ var ei = 8e3, ti = class extends R {
   `;
 	}
 };
-customElements.get("ha-camera-console") || customElements.define("ha-camera-console", ti), typeof window < "u" && (window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "ha-camera-console") || window.customCards.push({
+customElements.get("ha-camera-console") || customElements.define("ha-camera-console", si), typeof window < "u" && (window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "ha-camera-console") || window.customCards.push({
 	type: "ha-camera-console",
 	name: "Camera Console",
 	description: "Open a camera console from your dashboard."
