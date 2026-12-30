@@ -16,6 +16,10 @@ without a power switch, enable **Camera is always on**. ONVIF movement,
 private snapshots and recording are separate opt-ins. Enable only operations
 supported by the camera. The wizard never calls camera services.
 
+When reconfiguring, a saved selector is retained as the suggestion. If it is
+missing, the wizard suggests a unique matching selector from the confirmed
+control device. Review the night mode and resolution fields before saving.
+
 Optionally pair separate **Motion detection switch** and **Motion tracking
 switch** entities. Tracking controls the camera's own automatic following
 feature when exposed by its HA integration. The console displays the tracking

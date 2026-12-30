@@ -63,6 +63,19 @@ def suggest_select(entities: list[str], terms: tuple[str, ...]) -> str | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def suggest_named_select(controls: dict, device_controls: list[str], key: str,
+                         terms: tuple[str, ...]) -> str | None:
+    """Keep saved bindings and offer a unique device match for missing ones."""
+    if controls.get(key):
+        return controls[key]
+    saved = controls.get("entities", [])
+    matches = [entity for entity in saved if entity.startswith("select.")
+               and any(term in entity for term in terms)]
+    if matches:
+        return matches[0] if len(matches) == 1 else None
+    return suggest_select(device_controls, terms)
+
+
 def suggest_motion_switch(entities: list[str], tracking: bool = False) -> str | None:
     """Suggest only an unambiguous motion switch from the selected device."""
     matches = [

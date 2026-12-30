@@ -13,7 +13,7 @@ from .dashboard import async_create_cameras_dashboard
 from .movement import supports_onvif_movement
 from .pairing import (
     PTZ_DIRECTIONS, default_controls, make_config, possible_controls,
-    suggest_control_device, suggest_motion_switch, suggest_ptz_buttons, suggested_controls, suggest_select,
+    suggest_control_device, suggest_motion_switch, suggest_named_select, suggest_ptz_buttons, suggested_controls,
 )
 
 
@@ -144,11 +144,11 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
         ]
         device_controls = suggested_controls(camera, registry, self.control_device)
         defaults = {
-            "night_mode": controls.get("night_mode") or suggest_select(
-                controls.get("entities", []) if old else device_controls,
+            "night_mode": suggest_named_select(
+                controls, device_controls, "night_mode",
                 ("night_shot", "night_mode", "night_vision")),
-            "resolution": controls.get("resolution") or suggest_select(
-                controls.get("entities", []) if old else device_controls, ("resolution",)),
+            "resolution": suggest_named_select(
+                controls, device_controls, "resolution", ("resolution",)),
             "entities": (
                 controls.get("entities", []) if old
                 else default_controls(suggested_controls(camera, registry, self.control_device))
