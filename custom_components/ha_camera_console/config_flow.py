@@ -13,7 +13,7 @@ from .dashboard import async_create_cameras_dashboard
 from .movement import supports_onvif_movement
 from .pairing import (
     PTZ_DIRECTIONS, default_controls, make_config, possible_controls,
-    suggest_control_device, suggest_ptz_buttons, suggested_controls, suggest_select,
+    suggest_control_device, suggest_motion_switch, suggest_ptz_buttons, suggested_controls, suggest_select,
 )
 
 
@@ -77,7 +77,10 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.control_device = user_input.get("device")
             return await self.async_step_controls()
         previous = self.previous.get(camera, {}).get("controls", {})
-        previous_entities = previous.get("entities", [])
+        previous_entities = [*previous.get("entities", []), *(
+            previous[key] for key in ("power", "motion", "motion_tracking", "night_mode", "resolution")
+            if previous.get(key)
+        )]
         devices = {
             entry.device_id for entity in previous_entities
             if (entry := registry.async_get(entity)) and entry.device_id
@@ -108,7 +111,7 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if config.get("ptz", {}).get("adapter") == "onvif" and not supports_onvif_movement(self.hass, camera):
                     raise ValueError("unsupported_movement")
                 entities = list(config["controls"]["entities"])
-                for key in ("power", "night_mode", "resolution"):
+                for key in ("power", "night_mode", "resolution", "motion", "motion_tracking"):
                     if value := config["controls"].get(key):
                         entities.append(value)
                 entities.extend(config.get("ptz", {}).get("buttons", {}).values())
@@ -153,6 +156,12 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             "power": controls.get("power") if old else (
                 power_candidates[0] if len(power_candidates) == 1 else None
             ),
+            "motion": controls.get("motion") or suggest_motion_switch(
+                controls.get("entities", []) if old else device_controls
+            ),
+            "motion_tracking": controls.get("motion_tracking") or suggest_motion_switch(
+                controls.get("entities", []) if old else device_controls, tracking=True
+            ),
             "always_on": bool((old or {}).get("assume_always_on")),
             "onvif_ptz": ptz.get("adapter") == "onvif",
             "button_ptz": ptz.get("adapter") == "buttons",
@@ -175,9 +184,10 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             fields[vol.Optional(key)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="select")
             )
-        fields[vol.Optional("power")] = selector.EntitySelector(
-            selector.EntitySelectorConfig(domain="switch")
-        )
+        for key in ("power", "motion", "motion_tracking"):
+            fields[vol.Optional(key)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="switch")
+            )
         for direction in PTZ_DIRECTIONS:
             fields[vol.Optional(f"ptz_{direction}")] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="button")

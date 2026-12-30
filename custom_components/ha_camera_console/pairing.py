@@ -63,6 +63,17 @@ def suggest_select(entities: list[str], terms: tuple[str, ...]) -> str | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def suggest_motion_switch(entities: list[str], tracking: bool = False) -> str | None:
+    """Suggest only an unambiguous motion switch from the selected device."""
+    matches = [
+        entity for entity in entities
+        if entity.startswith("switch.") and "motion" in entity
+        and ("tracking" in entity) == tracking
+        and (tracking or "detection" in entity or entity.endswith("_motion"))
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
 def default_controls(entities: list[str]) -> list[str]:
     """Leave commands and stream endpoints for explicit selection."""
     return [
@@ -148,6 +159,15 @@ def make_config(camera: str, values: dict) -> dict:
     controls = {"entities": [entity for entity in entities if entity != power and entity not in named.values()], **named}
     if power:
         controls["power"] = power
+    for key in ("motion", "motion_tracking"):
+        value = values.get(key)
+        if value:
+            if not isinstance(value, str) or not re.fullmatch(r"switch\.[a-z0-9_]+", value):
+                raise ValueError("invalid_control")
+            if value == power or value in (controls.get("motion"), controls.get("motion_tracking")):
+                raise ValueError("duplicate_switch")
+            controls[key] = value
+            controls["entities"] = [entity for entity in controls["entities"] if entity != value]
     result = {
         "camera": camera,
         "controls": controls,

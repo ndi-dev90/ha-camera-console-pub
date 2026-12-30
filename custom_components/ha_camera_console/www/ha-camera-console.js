@@ -639,11 +639,17 @@ function un(e) {
 		"night_mode",
 		"resolution",
 		"motion",
+		"motion_tracking",
 		"sensitivity",
 		"entities"
 	].includes(e)) throw Error(`Unknown control: ${e}.`);
 	if (t.entities !== void 0 && (!Array.isArray(t.entities) || !t.entities.every((e) => typeof e == "string" && /^(?!camera\.)[a-z_]+\.[a-z0-9_]+$/.test(e)))) throw Error("entities must be a list of non-camera entity IDs.");
-	if (t.power !== void 0 && t.power === t.motion) throw Error("Power and motion must use different switches.");
+	let n = [
+		t.power,
+		t.motion,
+		t.motion_tracking
+	].filter((e) => e !== void 0);
+	if (new Set(n).size !== n.length) throw Error("Power, motion and tracking must use different switches.");
 	return {
 		camera: B(e.camera, "camera", "camera"),
 		name: e.name,
@@ -655,12 +661,14 @@ function un(e) {
 			night_mode: t.night_mode === void 0 ? void 0 : B(t.night_mode, "select", "night_mode"),
 			resolution: t.resolution === void 0 ? void 0 : B(t.resolution, "select", "resolution"),
 			motion: t.motion === void 0 ? void 0 : B(t.motion, "switch", "motion"),
+			motion_tracking: t.motion_tracking === void 0 ? void 0 : B(t.motion_tracking, "switch", "motion_tracking"),
 			sensitivity: t.sensitivity === void 0 ? void 0 : B(t.sensitivity, "number", "sensitivity"),
 			entities: t.entities === void 0 ? void 0 : [...new Set(t.entities)].filter((e) => ![
 				t.power,
 				t.night_mode,
 				t.resolution,
 				t.motion,
+				t.motion_tracking,
 				t.sensitivity
 			].includes(e))
 		}
@@ -703,16 +711,19 @@ function er(e) {
 	let t = Number(e.state), n = K(e);
 	return n && dn(t, n) ? t : void 0;
 }
-async function tr(e, t, n) {
+async function q(e, t, n) {
 	let r = V(e, t);
 	if (typeof n != "boolean" || !t || !/^switch\.[a-z0-9_]+$/.test(t) || !G(r)) throw Error("Switch control is unavailable.");
 	await e.callService("switch", n ? "turn_on" : "turn_off", { entity_id: t });
 }
+async function tr(e, t, n) {
+	await q(e, t.controls.power, n);
+}
 async function nr(e, t, n) {
-	await tr(e, t.controls.power, n);
+	await q(e, t.controls.motion, n);
 }
 async function rr(e, t, n) {
-	await tr(e, t.controls.motion, n);
+	await q(e, t.controls.motion_tracking, n);
 }
 async function ir(e, t, n) {
 	let r = t.controls.sensitivity, i = V(e, r), a = K(i);
@@ -747,12 +758,12 @@ function sr(e, t) {
 	return e.connection?.subscribeMessage(t, { type: "ha_camera_console/subscribe" });
 }
 // src/ha/media.ts
-var q = [
+var J = [
 	10,
 	30,
 	60
 ];
-function J(e, t, n) {
+function Y(e, t, n) {
 	if (!t.media?.[n] || !U(e, t)) return !1;
 	if (n === "snapshot") return !0;
 	let r = V(e, t.camera)?.attributes.supported_features;
@@ -760,15 +771,18 @@ function J(e, t, n) {
 }
 var cr = class {
 	constructor() {
-		this.active = /* @__PURE__ */ new Set();
+		this.active = /* @__PURE__ */ new Map();
 	}
 	busy(e) {
 		return this.active.has(e);
 	}
+	recording(e) {
+		return this.active.get(e) === "recording";
+	}
 	async save(e, t, n, r = 30) {
-		if (!J(e, t, n) || this.busy(t.camera)) throw Error("Media operation is unavailable.");
-		if (!q.includes(r)) throw Error("Invalid recording duration.");
-		this.active.add(t.camera);
+		if (!Y(e, t, n) || this.busy(t.camera)) throw Error("Media operation is unavailable.");
+		if (!J.includes(r)) throw Error("Invalid recording duration.");
+		this.active.set(t.camera, n);
 		let i;
 		try {
 			if (!e.callWS) throw Error("Media preparation is unavailable.");
@@ -777,7 +791,7 @@ var cr = class {
 				camera: t.camera,
 				operation: n
 			});
-			if (!a || !J(e, t, n)) throw Error("Media operation is unavailable.");
+			if (!a || !Y(e, t, n)) throw Error("Media operation is unavailable.");
 			let o = n === "recording" ? new Promise((e) => {
 				i = setTimeout(e, r * 1e3);
 			}) : Promise.resolve();
@@ -815,7 +829,7 @@ function dr(e, t, n) {
 	let r = e?.states[t.ptz.buttons[n]];
 	return !!r && r.state !== "unavailable";
 }
-function Y(e, t) {
+function X(e, t) {
 	return lr.some((n) => dr(e, t, n));
 }
 var ei = class {
@@ -850,7 +864,7 @@ var ei = class {
 	}
 },
 // src/strings.ts
-X = {
+Z = {
 	open: "Open camera console",
 	close: "Close console",
 	showControls: "Show controls",
@@ -866,9 +880,10 @@ X = {
 	resolution: "Resolution",
 	mute: "Mute stream",
 	unmute: "Unmute stream",
-	microphone: "Send microphone audio",
-	stopMicrophone: "Stop microphone audio",
+	microphone: "Hold to talk",
+	stopMicrophone: "Talking",
 	motion: "Motion detection",
+	motionTracking: "Motion tracking",
 	sensitivity: "Motion sensitivity",
 	requestPending: "Sending request to Home Assistant…",
 	requestSent: "Request sent to Home Assistant.",
@@ -880,6 +895,7 @@ X = {
 	media: "Private camera media",
 	snapshot: "Save snapshot",
 	recording: "Save recording",
+	recordingActive: "Recording",
 	duration: "Recording duration",
 	seconds: "seconds",
 	mediaPending: "Waiting for Home Assistant or the recording duration…",
@@ -895,7 +911,7 @@ X = {
 	}
 },
 // node_modules/lit-html/directives/unsafe-html.js
-Z = class extends an {
+Q = class extends an {
 	constructor(e) {
 		if (super(e), this.it = j, e.type !== nn.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
 	}
@@ -913,13 +929,14 @@ Z = class extends an {
 		};
 	}
 };
-Z.directiveName = "unsafeHTML", Z.resultType = 1;
+Q.directiveName = "unsafeHTML", Q.resultType = 1;
 // node_modules/lit-html/directives/unsafe-svg.js
-var Q = class extends Z {};
-Q.directiveName = "unsafeSVG", Q.resultType = 2;
-var ti = rn(Q),
+var ti = class extends Q {};
+ti.directiveName = "unsafeSVG", ti.resultType = 2;
+var ni = rn(ti),
 // src/icons.ts
-ni = {
+ri = {
+	"locate-outline": "<svg viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3\"/></g></svg>",
 	"close-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"368\" y1=\"368\" x2=\"144\" y2=\"144\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"368\" y1=\"144\" x2=\"144\" y2=\"368\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
 	"refresh-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M320,146s24.36-12-64-12A160,160,0,1,0,416,294\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><polyline points=\"256 58 336 138 256 218\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
 	"eye-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M255.66,112c-77.94,0-157.89,45.11-220.83,135.33a16,16,0,0,0-.27,17.77C82.92,340.8,161.8,400,255.66,400,348.5,400,429,340.62,477.45,264.75a16.14,16.14,0,0,0,0-17.47C428.89,172.28,347.8,112,255.66,112Z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><circle cx=\"256\" cy=\"256\" r=\"80\" style=\"fill:none;stroke:currentColor;stroke-miterlimit:10;stroke-width:32px\"/></svg>",
@@ -947,10 +964,10 @@ ni = {
 	"cctv-off": "<svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M20.84 22.73L18.11 20H17C15.9 20 15 19.1 15 18V16.89L12.66 14.55L11.81 15.04C10.86 15.59 9.63 15.26 9.08 14.31L7.58 11.71C7.18 11 7.25 10.18 7.68 9.57L1.11 3L2.39 1.73L22.11 21.46L20.84 22.73M18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L10.77 7.57L17.86 14.66C18.26 14.22 18.5 13.64 18.5 13M2 12.62L5.5 18.68L8.03 15.5L6.03 12.03L2 12.62Z\"/></svg>"
 };
 function $(e) {
-	return ti(ni[e].replace("<svg ", "<svg fill=\"currentColor\" "));
+	return ni(ri[e].replace("<svg ", "<svg fill=\"currentColor\" "));
 }
 // src/ha/camera-player.ts
-var ri = class extends R {
+var ii = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1001,18 +1018,19 @@ var ri = class extends R {
   `;
 	}
 	constructor() {
-		super(), this.generation = 0, this.twoWay = !1, this.entity = "", this.live = !1, this.muted = !0, this.failed = !1;
+		super(), this.generation = 0, this.twoWay = !1, this.microphoneState = "off", this.microphoneRequest = 0, this.entity = "", this.live = !1, this.muted = !0, this.failed = !1;
 	}
 	updated(e) {
 		e.has("muted") && this.stream && this.applyMute(), e.has("entity") || e.has("live") ? this.mountCard() : e.has("hass") && this.card && this.hass && (this.card.hass = this.hass);
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this.generation++, this.stream = void 0, this.card?.remove(), this.card = void 0;
+		super.disconnectedCallback(), this.setTalking(!1).catch(() => {}), this.generation++, this.stream = void 0, this.card?.remove(), this.card = void 0;
 	}
 	connectedCallback() {
 		super.connectedCallback(), this.hasUpdated && this.mountCard();
 	}
 	async mountCard() {
+		this.setTalking(!1).catch(() => {}), this.microphoneState = "off";
 		let e = ++this.generation;
 		if (this.card?.remove(), this.card = void 0, this.stream = void 0, this.twoWay = !1, this.failed = !1, this.entity && this.hass) try {
 			if (!window.loadCardHelpers) throw Error("Home Assistant card helpers are unavailable.");
@@ -1037,7 +1055,7 @@ var ri = class extends R {
 				let t = e.detail;
 				this.audioState(t?.hasAudio === !0, this.twoWay && t?.type === "web_rtc");
 			}), n.addEventListener("microphone-changed", (e) => {
-				this.audioState(void 0, void 0, e.detail?.state);
+				this.microphoneState = e.detail?.state ?? "off", this.audioState(void 0, void 0, e.detail?.state);
 			})), n.hass = this.hass, this.card = n, this.renderRoot.querySelector(".player")?.append(n);
 		} catch {
 			e === this.generation && (this.failed = !0);
@@ -1056,8 +1074,16 @@ var ri = class extends R {
 	setMuted(e) {
 		this.muted = e, this.applyMute();
 	}
-	async toggleMicrophone() {
-		await this.stream?.toggleMicrophone?.();
+	async setTalking(e) {
+		let t = this.stream?.toggleMicrophone?.bind(this.stream);
+		if (!t || e === (this.microphoneState === "on" || this.microphoneState === "connecting") || e && this.microphoneState === "denied") return;
+		let n = ++this.microphoneRequest;
+		this.microphoneState = e ? "connecting" : "off";
+		try {
+			await t();
+		} catch (e) {
+			throw n === this.microphoneRequest && (this.microphoneState = "off"), e;
+		}
 	}
 	audioState(e, t, n) {
 		this.dispatchEvent(new CustomEvent("console-audio-state", {
@@ -1083,9 +1109,9 @@ var ri = class extends R {
     `;
 	}
 };
-customElements.get("ha-console-camera-player") || customElements.define("ha-console-camera-player", ri);
+customElements.get("ha-console-camera-player") || customElements.define("ha-console-camera-player", ii);
 // src/ha/entity-controls.ts
-var ii = class extends R {
+var ai = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1256,9 +1282,9 @@ var ii = class extends R {
               <button @click=${this.mountCard}>Retry</button>` : j}`;
 	}
 };
-customElements.get("ha-console-entity-controls") || customElements.define("ha-console-entity-controls", ii);
+customElements.get("ha-console-entity-controls") || customElements.define("ha-console-entity-controls", ai);
 // src/camera-console-editor.ts
-var ai = class extends R {
+var oi = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1375,9 +1401,9 @@ var ai = class extends R {
   `;
 	}
 };
-customElements.get("ha-camera-console-editor") || customElements.define("ha-camera-console-editor", ai);
+customElements.get("ha-camera-console-editor") || customElements.define("ha-camera-console-editor", oi);
 // src/camera-console.ts
-var oi = 8e3, si = class extends R {
+var si = 8e3, ci = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1393,17 +1419,21 @@ var oi = 8e3, si = class extends R {
 			hasAudio: { state: !0 },
 			twoWay: { state: !0 },
 			muted: { state: !0 },
-			microphone: { state: !0 }
+			microphone: { state: !0 },
+			tooltip: { state: !0 }
 		};
 	}
+	hideTooltip() {
+		this.tooltipTarget = void 0, this.tooltip = void 0;
+	}
 	disconnectedCallback() {
-		document.removeEventListener("visibilitychange", this.onVisibility), this.clearHideTimer(), this.stopPtz(), this.subscriptionGeneration++, this.unsubscribe?.(), this.unsubscribe = void 0, super.disconnectedCallback();
+		this.stopTalking(), this.hideTooltip(), window.removeEventListener("blur", this.onWindowBlur), this.renderRoot.removeEventListener("pointerover", this.onTooltipEnter), this.renderRoot.removeEventListener("pointerout", this.onTooltipLeave), this.renderRoot.removeEventListener("focusin", this.onTooltipEnter), this.renderRoot.removeEventListener("focusout", this.onTooltipLeave), document.removeEventListener("visibilitychange", this.onVisibility), this.clearHideTimer(), this.stopPtz(), this.subscriptionGeneration++, this.unsubscribe?.(), this.unsubscribe = void 0, super.disconnectedCallback();
 	}
 	updated(e) {
-		e.has("hass") && this.hass && !e.get("hass") ? (this.watchConfig(), this.loadConfig()) : e.has("requestedCamera") && this.hass && this.loadConfig(), this.config && !Y(this.hass, this.config) && this.stopPtz();
+		e.has("hass") && this.hass && !e.get("hass") ? (this.watchConfig(), this.loadConfig()) : e.has("requestedCamera") && this.hass && this.loadConfig(), this.config && !X(this.hass, this.config) && this.stopPtz();
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.hasUpdated && this.hass && (this.watchConfig(), this.loadConfig()), document.addEventListener("visibilitychange", this.onVisibility);
+		super.connectedCallback(), window.addEventListener("blur", this.onWindowBlur), this.renderRoot.addEventListener("pointerover", this.onTooltipEnter), this.renderRoot.addEventListener("pointerout", this.onTooltipLeave), this.renderRoot.addEventListener("focusin", this.onTooltipEnter), this.renderRoot.addEventListener("focusout", this.onTooltipLeave), this.hasUpdated && this.hass && (this.watchConfig(), this.loadConfig()), document.addEventListener("visibilitychange", this.onVisibility);
 	}
 	watchConfig() {
 		let e = this.hass;
@@ -1433,7 +1463,7 @@ var oi = 8e3, si = class extends R {
 			x: 0,
 			y: 0
 		}), this.ptz.busy && this.ptz.stop().catch(() => {
-			this.notify(X.actionFailed, "feedback");
+			this.notify(Z.actionFailed, "feedback");
 		});
 	}
 	async movePtz(e) {
@@ -1476,14 +1506,30 @@ var oi = 8e3, si = class extends R {
 		try {
 			return await t, !0;
 		} catch {
-			return this.notify(X.actionFailed, "feedback"), !1;
+			return this.notify(Z.actionFailed, "feedback"), !1;
 		} finally {
 			this.requestUpdate();
 		}
 	}
 	constructor() {
 		super(), this.media = new cr(), this.configRevision = 0, this.loadGeneration = 0, this.subscriptionGeneration = 0, this.joystickRun = 0, this.ptz = new ei(), this.onVisibility = () => {
-			document.hidden && this.stopPtz();
+			document.hidden && (this.stopPtz(), this.stopTalking(), this.hideTooltip());
+		}, this.onWindowBlur = () => {
+			this.stopTalking(), this.hideTooltip();
+		}, this.onTooltipEnter = (e) => {
+			let t = e.composedPath().find((e) => e instanceof HTMLElement && !!e.dataset.tooltip);
+			if (!t || t === this.tooltipTarget || e instanceof PointerEvent && e.pointerType === "touch") return;
+			this.tooltipTarget = t;
+			let n = t.getBoundingClientRect(), r = t.dataset.tooltip, i = Math.min(window.innerWidth / 2, r.length * 4 + 16);
+			this.tooltip = {
+				label: r,
+				x: Math.max(i, Math.min(window.innerWidth - i, n.left + n.width / 2)),
+				y: n.top < 42 ? n.bottom + 6 : n.top - 6,
+				below: n.top < 42
+			};
+		}, this.onTooltipLeave = (e) => {
+			let t = e.relatedTarget;
+			t instanceof Node && this.tooltipTarget?.contains(t) || this.hideTooltip();
 		}, this.opened = !1, this.controlsVisible = !0, this.joystickOffset = {
 			x: 0,
 			y: 0
@@ -1510,37 +1556,38 @@ var oi = 8e3, si = class extends R {
 	async saveMedia(e) {
 		let t = this.config, n = this.hass;
 		if (!t || !n || !this.opened || this.media.busy(t.camera)) return;
-		let r = this.configRevision, i = this.media.save(n, t, e, this.duration);
-		this.notify(X.mediaPending, "media"), this.requestUpdate();
+		let r = this.configRevision;
+		e === "recording" && (this.clearHideTimer(), this.stopTalking(), this.stopPtz(), this.hideTooltip());
+		let i = this.media.save(n, t, e, this.duration);
+		this.notify(Z.mediaPending, "media"), this.requestUpdate();
 		try {
 			await i, r === this.configRevision && this.notify(e === "snapshot" ? "Snapshot saved to My media." : "Recording saved to My media.", "media");
 		} catch {
-			r === this.configRevision && this.notify(X.actionFailed, "media");
+			r === this.configRevision && this.notify(Z.actionFailed, "media");
 		} finally {
-			this.requestUpdate();
+			this.requestUpdate(), this.scheduleHide();
 		}
 	}
 	renderMedia() {
 		let e = this.config;
-		if (!e?.media?.snapshot && !e?.media?.recording) return j;
+		if (!e?.media?.recording) return j;
 		let t = this.media.busy(e.camera);
-		return k`<section class="media" aria-label=${X.media}>
-      ${e.media.snapshot ? this.iconButton(X.snapshot, "camera-outline", () => void this.saveMedia("snapshot"), t || !J(this.hass, e, "snapshot")) : j}
+		return k`<section class="media" aria-label=${Z.media}>
       ${e.media.recording ? k`
               <select
-                aria-label=${X.duration}
-                title=${X.duration}
+                aria-label=${Z.duration}
+                title=${Z.duration}
                 .value=${String(this.duration)}
                 ?disabled=${t}
                 @change=${(e) => {
 			let t = Number(e.currentTarget.value);
-			q.includes(t) && (this.duration = t);
+			J.includes(t) && (this.duration = t);
 		}}
               >
-                ${q.map((e) => k`<option value=${e} ?selected=${e === this.duration}>${e} s</option>`)}
+                ${J.map((e) => k`<option value=${e} ?selected=${e === this.duration}>${e} s</option>`)}
               </select>
-              ${this.iconButton(X.recording, "videocam-outline", () => void this.saveMedia("recording"), t || !J(this.hass, e, "recording"))}
-              ${!J(this.hass, e, "recording") && !t ? k`<small>${X.mediaUnavailable}</small>` : j}
+              ${this.iconButton(Z.recording, "videocam-outline", () => void this.saveMedia("recording"), t || !Y(this.hass, e, "recording"))}
+              ${!Y(this.hass, e, "recording") && !t ? k`<small>${Z.mediaUnavailable}</small>` : j}
             ` : j}
     </section>`;
 	}
@@ -1563,12 +1610,12 @@ var oi = 8e3, si = class extends R {
 		clearTimeout(this.hideTimer), this.hideTimer = void 0;
 	}
 	scheduleHide() {
-		this.clearHideTimer(), this.opened && this.controlsVisible && (this.hideTimer = setTimeout(() => {
+		this.clearHideTimer(), !this.opened || !this.controlsVisible || this.talkPointer !== void 0 || this.talkKey || this.config && this.media.recording(this.config.camera) || (this.hideTimer = setTimeout(() => {
 			this.joystickPointer !== void 0 || this.renderRoot.querySelector("header :focus-visible, main :focus-visible, .joystick :focus-visible") ? this.scheduleHide() : this.hideControls();
-		}, oi));
+		}, si));
 	}
 	hideControls(e) {
-		this.clearHideTimer(), this.stopPtz(), (this.microphone === "on" || this.microphone === "connecting") && this.toggleMicrophone(), this.controlsVisible = !1, e?.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".reveal")?.focus());
+		this.clearHideTimer(), this.stopPtz(), this.stopTalking(), this.hideTooltip(), this.controlsVisible = !1, e?.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".reveal")?.focus());
 	}
 	showControls(e) {
 		this.controlsVisible = !0, this.scheduleHide(), e.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".close")?.focus());
@@ -1581,11 +1628,11 @@ var oi = 8e3, si = class extends R {
 		};
 		let o = this.joystickDirection;
 		this.joystickDirection = i < 10 ? void 0 : Math.abs(n) > Math.abs(r) ? n < 0 ? "left" : "right" : r < 0 ? "up" : "down", o !== this.joystickDirection && this.ptz.busy && this.ptz.stop().catch(() => {
-			this.notify(X.actionFailed, "feedback");
+			this.notify(Z.actionFailed, "feedback");
 		});
 	}
 	startJoystick(e) {
-		if (!this.config || !Y(this.hass, this.config) || this.ptz.busy || this.joystickPointer !== void 0) return;
+		if (!this.config || !X(this.hass, this.config) || this.ptz.busy || this.joystickPointer !== void 0) return;
 		e.preventDefault(), this.joystickPointer = e.pointerId, e.currentTarget.setPointerCapture(e.pointerId), this.updateJoystick(e);
 		let t = ++this.joystickRun;
 		this.runJoystick(t);
@@ -1602,10 +1649,10 @@ var oi = 8e3, si = class extends R {
 		}
 	}
 	closeConsole() {
-		this.stopPtz(), this.dialog?.close();
+		this.stopTalking(), this.hideTooltip(), this.stopPtz(), this.dialog?.close();
 	}
 	onClose() {
-		this.clearHideTimer(), this.stopPtz(), this.opened = !1, this.updateComplete.then(() => this.renderRoot.querySelector(".open")?.focus());
+		this.stopTalking(), this.hideTooltip(), this.clearHideTimer(), this.stopPtz(), this.opened = !1, this.updateComplete.then(() => this.renderRoot.querySelector(".open")?.focus());
 	}
 	notify(e, t) {
 		this.dispatchEvent(new CustomEvent("hass-notification", {
@@ -1620,11 +1667,11 @@ var oi = 8e3, si = class extends R {
 	async runAction(e, t) {
 		if (this.pending.has(e)) return;
 		let n = this.configRevision;
-		this.pending = /* @__PURE__ */ new Set([...this.pending, e]), this.notify(X.requestPending, e);
+		this.pending = /* @__PURE__ */ new Set([...this.pending, e]), this.notify(Z.requestPending, e);
 		try {
-			await t(), n === this.configRevision && this.notify(X.requestSent, e);
+			await t(), n === this.configRevision && this.notify(Z.requestSent, e);
 		} catch {
-			n === this.configRevision && this.notify(X.actionFailed, e);
+			n === this.configRevision && this.notify(Z.actionFailed, e);
 		} finally {
 			if (n === this.configRevision) {
 				let t = new Set(this.pending);
@@ -1636,9 +1683,9 @@ var oi = 8e3, si = class extends R {
 		let t = this.config;
 		if (!t) return j;
 		if (!U(this.hass, t)) {
-			let e = V(this.hass, t.camera), n = V(this.hass, t.controls.power)?.state === "off" || e?.state === "off" ? X.poweredOff : H(e) ? !t.controls.power && !t.assume_always_on ? X.configurePower : X.waitingForPower : X.unavailable;
+			let e = V(this.hass, t.camera), n = V(this.hass, t.controls.power)?.state === "off" || e?.state === "off" ? Z.poweredOff : H(e) ? !t.controls.power && !t.assume_always_on ? Z.configurePower : Z.waitingForPower : Z.unavailable;
 			return k`<div class="placeholder" role="status">
-        ${n === X.poweredOff ? $("cctv-off") : $("cctv")}
+        ${n === Z.poweredOff ? $("cctv-off") : $("cctv")}
         <span>${n}</span>
       </div>`;
 		}
@@ -1654,7 +1701,7 @@ var oi = 8e3, si = class extends R {
       ></ha-console-camera-player>`);
 	}
 	cameraStatus() {
-		if (!this.config) return X.unavailable;
+		if (!this.config) return Z.unavailable;
 		if (V(this.hass, this.config.controls.power)?.state === "off") return "Off";
 		let e = V(this.hass, this.config.camera);
 		return H(e) ? e.state.charAt(0).toUpperCase() + e.state.slice(1) : "Unavailable";
@@ -1663,12 +1710,12 @@ var oi = 8e3, si = class extends R {
 		return k`<button
       class="icon-button"
       type="button"
-      title=${e}
+      data-tooltip=${e}
       aria-label=${e}
       role=${a ?? "button"}
       aria-checked=${a === "switch" ? String(i) : j}
       aria-pressed=${a !== "switch" && i !== void 0 ? String(i) : j}
-      ?disabled=${r}
+      ?disabled=${r || !!this.config && this.media.recording(this.config.camera)}
       @click=${n}
     >
       ${$(t)}
@@ -1680,22 +1727,63 @@ var oi = 8e3, si = class extends R {
 	toggleMute() {
 		this.muted = !this.muted, this.player?.setMuted(this.muted);
 	}
-	toggleMicrophone() {
-		this.twoWay && this.player?.toggleMicrophone().catch(() => {
+	startTalking() {
+		this.twoWay && this.microphone !== "denied" && this.player?.setTalking(!0).catch(() => {
 			this.microphone = "denied", this.notify("Microphone audio could not be started.", "microphone");
 		});
 	}
+	stopTalking() {
+		let e = this.talkPointer !== void 0 || !!this.talkKey;
+		this.talkPointer = void 0, this.talkKey = void 0, this.player?.setTalking(!1).catch(() => {
+			this.notify("Microphone audio could not be stopped.", "microphone");
+		}), e && this.scheduleHide();
+	}
+	renderTalk() {
+		if (!this.twoWay) return j;
+		let e = this.microphone === "on" || this.microphone === "connecting";
+		return k`<button
+      class="icon-button talk"
+      type="button"
+      data-tooltip=${Z.microphone}
+      aria-label=${Z.microphone}
+      aria-pressed=${String(e)}
+      ?disabled=${this.microphone === "denied" || !!this.config && this.media.recording(this.config.camera)}
+      @pointerdown=${(e) => {
+			e.button !== 0 || this.talkPointer !== void 0 || this.talkKey || (e.preventDefault(), this.talkPointer = e.pointerId, e.currentTarget.setPointerCapture(e.pointerId), this.startTalking());
+		}}
+      @pointerup=${(e) => {
+			this.talkPointer === e.pointerId && this.stopTalking();
+		}}
+      @pointercancel=${(e) => {
+			this.talkPointer === e.pointerId && this.stopTalking();
+		}}
+      @lostpointercapture=${(e) => {
+			this.talkPointer === e.pointerId && this.stopTalking();
+		}}
+      @keydown=${(e) => {
+			[" ", "Enter"].includes(e.key) && (e.preventDefault(), e.repeat || this.talkPointer !== void 0 || this.talkKey || (this.talkKey = e.key, this.startTalking()));
+		}}
+      @keyup=${(e) => {
+			e.key === this.talkKey && (e.preventDefault(), this.stopTalking());
+		}}
+      @blur=${() => {
+			this.talkKey && this.stopTalking();
+		}}
+    >
+      ${$(e ? "mic-outline" : "mic-off-outline")}
+    </button>`;
+	}
 	renderSwitch(e, t, n) {
 		if (!n.controls[e]) return j;
-		let r = V(t, n.controls[e]), i = G(r), a = e === "power" ? X.power : X.motion;
-		return this.iconButton(a, e === "power" ? "power-outline" : "eye-outline", () => {
-			i && this.runAction(e, () => e === "power" ? nr(t, n, r.state !== "on") : rr(t, n, r.state !== "on"));
+		let r = V(t, n.controls[e]), i = G(r), a = e === "power" ? Z.power : e === "motion" ? Z.motion : Z.motionTracking;
+		return this.iconButton(a, e === "power" ? "power-outline" : e === "motion" ? "eye-outline" : "locate-outline", () => {
+			i && this.runAction(e, () => e === "power" ? tr(t, n, r.state !== "on") : e === "motion" ? nr(t, n, r.state !== "on") : rr(t, n, r.state !== "on"));
 		}, !i || this.pending.has(e), r?.state === "on", "switch");
 	}
 	renderSelect(e, t, n) {
 		let r = n.controls[e];
 		if (!r) return j;
-		let i = V(t, r), a = W(i), o = H(i) && a.includes(i.state), s = e === "night_mode" ? X.nightMode : X.resolution, c = {
+		let i = V(t, r), a = W(i), o = H(i) && a.includes(i.state), s = e === "night_mode" ? Z.nightMode : Z.resolution, c = {
 			on: "moon-outline",
 			night: "moon-outline",
 			off: "sunny-outline",
@@ -1711,18 +1799,18 @@ var oi = 8e3, si = class extends R {
       <select
         aria-label=${s}
         .value=${i?.state ?? ""}
-        ?disabled=${!o || e === "night_mode" && this.pending.has("night")}
+        ?disabled=${!o || this.media.recording(n.camera) || e === "night_mode" && this.pending.has("night")}
         @change=${(s) => {
 			let c = s.currentTarget, l = c.value;
 			c.value = i?.state ?? "", a.includes(l) && (e === "night_mode" ? this.runAction("night", () => ar(t, n, l)) : o && t.callService("select", "select_option", {
 				entity_id: r,
 				option: l
 			}).catch(() => {
-				this.notify(X.actionFailed, "feedback");
+				this.notify(Z.actionFailed, "feedback");
 			}));
 		}}
       >
-        ${o ? j : k`<option value="">${X.controlUnavailable}</option>`}
+        ${o ? j : k`<option value="">${Z.controlUnavailable}</option>`}
         ${a.map((e) => k`<option value=${e} ?selected=${e === i?.state}>${e}</option>`)}
       </select>
     </label>`;
@@ -1731,20 +1819,21 @@ var oi = 8e3, si = class extends R {
 		let e = this.config, t = this.hass;
 		if (!e || !t) return j;
 		let n = V(t, e.controls.sensitivity), r = K(n), i = er(n);
-		return !e.controls.motion && !e.controls.night_mode && !e.controls.resolution && !e.controls.sensitivity ? j : k`<section class="controls toolbar" aria-label=${X.controls}>
+		return !e.controls.motion && !e.controls.motion_tracking && !e.controls.night_mode && !e.controls.resolution && !e.controls.sensitivity ? j : k`<section class="controls toolbar" aria-label=${Z.controls}>
       ${this.renderSwitch("motion", t, e)}
+      ${this.renderSwitch("motion_tracking", t, e)}
       ${this.renderSelect("night_mode", t, e)}
       ${this.renderSelect("resolution", t, e)}
       ${e.controls.sensitivity ? k`<label class="control"
-              >${X.sensitivity}
+              >${Z.sensitivity}
               <input
-                aria-label=${X.sensitivity}
+                aria-label=${Z.sensitivity}
                 type="number"
                 .value=${i === void 0 ? "" : String(i)}
                 min=${r?.min ?? 0}
                 max=${r?.max ?? 0}
                 step=${r?.step ?? 1}
-                ?disabled=${!r || i === void 0 || this.pending.has("sensitivity")}
+                ?disabled=${!r || i === void 0 || this.pending.has("sensitivity") || this.media.recording(e.camera)}
                 @change=${(n) => {
 			let r = n.currentTarget, a = r.valueAsNumber;
 			r.value = i === void 0 ? "" : String(i), this.runAction("sensitivity", () => ir(t, e, a));
@@ -1755,15 +1844,15 @@ var oi = 8e3, si = class extends R {
 	}
 	renderPtz() {
 		if (this.config?.ptz?.adapter !== "onvif") return j;
-		let e = Y(this.hass, this.config);
-		return k`<section class="controls toolbar" aria-label=${X.movement}>
-      ${this.iconButton(X.directions.zoom_in, "add-outline", () => void this.movePtz("zoom_in"), !e || this.ptz.busy)}
-      ${this.iconButton(X.directions.zoom_out, "remove-outline", () => void this.movePtz("zoom_out"), !e || this.ptz.busy)}
-      ${this.iconButton(X.stop, "stop-outline", () => this.stopPtz(), !this.ptz.busy)}
+		let e = X(this.hass, this.config);
+		return k`<section class="controls toolbar" aria-label=${Z.movement}>
+      ${this.iconButton(Z.directions.zoom_in, "add-outline", () => void this.movePtz("zoom_in"), !e || this.ptz.busy)}
+      ${this.iconButton(Z.directions.zoom_out, "remove-outline", () => void this.movePtz("zoom_out"), !e || this.ptz.busy)}
+      ${this.iconButton(Z.stop, "stop-outline", () => this.stopPtz(), !this.ptz.busy)}
     </section>`;
 	}
 	renderJoystick() {
-		if (!this.config?.ptz || !Y(this.hass, this.config)) return j;
+		if (!this.config?.ptz || !X(this.hass, this.config)) return j;
 		let e = (e) => {
 			e.pointerId === this.joystickPointer && this.stopPtz();
 		};
@@ -1801,7 +1890,7 @@ var oi = 8e3, si = class extends R {
 		if (!e) return k`<ha-card role="status"
         >${this.configError || "Select a configured camera in the card editor."}</ha-card
       >`;
-		let t = V(this.hass, e.camera)?.attributes.friendly_name, n = e.name ?? (typeof t == "string" ? t : e.camera), r = V(this.hass, e.controls.power);
+		let t = V(this.hass, e.camera)?.attributes.friendly_name, n = e.name ?? (typeof t == "string" ? t : e.camera), r = V(this.hass, e.controls.power), i = this.media.recording(e.camera);
 		return k`
       <ha-card class="card">
         <div class="preview" aria-hidden="true" inert>
@@ -1810,20 +1899,22 @@ var oi = 8e3, si = class extends R {
         <div class="caption">
           <strong>${n}</strong><span>${this.cameraStatus()}</span>
         </div>
+        ${i && !this.opened ? this.renderRecordingBadge() : j}
         <button
           class="open"
-          aria-label=${X.open + ": " + n}
+          aria-label=${Z.open + ": " + n}
           @click=${this.openConsole}
         ></button>
         ${e.controls.power && !this.opened ? k`<button
                 class="preview-power"
                 role="switch"
-                aria-label=${X.power + ": " + n}
+                data-tooltip=${Z.power}
+                aria-label=${Z.power + ": " + n}
                 aria-checked=${String(r?.state === "on")}
-                ?disabled=${!this.hass || !G(r) || this.pending.has("power")}
+                ?disabled=${i || !this.hass || !G(r) || this.pending.has("power")}
                 @click=${() => {
 			let t = this.hass;
-			t && G(r) && this.runAction("power", () => nr(t, e, r.state !== "on"));
+			t && G(r) && this.runAction("power", () => tr(t, e, r.state !== "on"));
 		}}
               >
                 ${$("power-outline")}
@@ -1842,15 +1933,15 @@ var oi = 8e3, si = class extends R {
                 <div class="view">${this.renderView(!0)}</div>
                 ${this.controlsVisible ? j : k`<button
                         class="reveal"
-                        aria-label=${X.showControls}
+                        aria-label=${Z.showControls}
                         @click=${this.showControls}
                       ></button>`}
                 <header ?hidden=${!this.controlsVisible}>
                   <button
                     class="icon-button close"
                     autofocus
-                    title=${X.close}
-                    aria-label=${X.close}
+                    data-tooltip=${Z.close}
+                    aria-label=${Z.close}
                     @click=${this.closeConsole}
                   >
                     ${$("close-outline")}
@@ -1859,35 +1950,60 @@ var oi = 8e3, si = class extends R {
                     <h2 id="console-title">${n}</h2>
                     <span>${this.cameraStatus()}</span>
                   </div>
-                  ${U(this.hass, e) ? this.iconButton(X.retry, "refresh-outline", () => {
+                  ${i ? this.renderRecordingBadge() : j}
+                  ${U(this.hass, e) ? this.iconButton(Z.retry, "refresh-outline", () => {
 			this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off", this.streamRevision++;
 		}) : j}
-                  ${this.hasAudio ? this.iconButton(this.muted ? X.unmute : X.mute, this.muted ? "volume-mute-outline" : "volume-high-outline", () => this.toggleMute(), !1, !this.muted) : j}
-                  ${this.twoWay ? this.iconButton(this.microphone === "on" || this.microphone === "connecting" ? X.stopMicrophone : X.microphone, this.microphone === "on" || this.microphone === "connecting" ? "mic-outline" : "mic-off-outline", () => this.toggleMicrophone(), this.microphone === "denied", this.microphone === "on") : j}
-                  ${this.iconButton(X.hideControls, "eye-off-outline", () => this.hideControls())}
+                  ${this.hasAudio ? this.iconButton(this.muted ? Z.unmute : Z.mute, this.muted ? "volume-mute-outline" : "volume-high-outline", () => this.toggleMute(), !1, !this.muted) : j}
+                  ${this.renderTalk()}
+                  ${this.iconButton(Z.hideControls, "eye-off-outline", () => this.hideControls())}
                   ${this.hass ? this.renderSwitch("power", this.hass, e) : j}
+                  ${e.media?.snapshot ? this.iconButton(Z.snapshot, "camera-outline", () => void this.saveMedia("snapshot"), this.media.busy(e.camera) || !Y(this.hass, e, "snapshot")) : j}
                 </header>
                 ${!this.controlsVisible && this.hass && e.controls.power ? k`<div class="floating-power">
                         ${this.renderSwitch("power", this.hass, e)}
                       </div>` : j}
-                ${this.controlsVisible ? this.renderJoystick() : j}
+                ${this.controlsVisible && !i ? this.renderJoystick() : j}
                 <main
                   id="console-controls"
-                  class=${this.config?.ptz && Y(this.hass, this.config) ? "with-joystick" : ""}
-                  aria-label=${X.controls}
+                  class=${`${this.config?.ptz && X(this.hass, this.config) ? "with-joystick" : ""} ${i ? "recording" : ""}`}
+                  aria-label=${Z.controls}
                   ?hidden=${!this.controlsVisible}
+                  aria-disabled=${String(i)}
                   @scroll=${this.scheduleHide}
                 >
                   ${this.renderControls()} ${this.renderPtz()}
                   ${e.controls.entities?.length ? k`<ha-console-entity-controls
+                          ?inert=${i}
                           .hass=${this.hass}
                           .entities=${e.controls.entities}
                         ></ha-console-entity-controls>` : j}
                   ${this.renderMedia()}
                 </main>
               </ha-card>` : j}
+        ${this.opened ? this.renderTooltip() : j}
       </dialog>
+      ${this.opened ? j : this.renderTooltip()}
     `;
+	}
+	renderTooltip() {
+		let e = this.tooltip;
+		return e ? k`<div
+      class="tooltip"
+      role="tooltip"
+      style=${`left:${e.x}px;top:${e.y}px;transform:translate(-50%,${e.below ? "0" : "-100%"})`}
+    >
+      ${e.label}
+    </div>` : j;
+	}
+	renderRecordingBadge() {
+		return k`<span
+      class="recording-badge"
+      role="status"
+      aria-label=${Z.recordingActive}
+    >
+      <span class="recording-dot" aria-hidden="true"></span> REC
+    </span>`;
 	}
 	static {
 		this.styles = o`
@@ -2215,6 +2331,61 @@ var oi = 8e3, si = class extends R {
       opacity: 0.45;
       cursor: default;
     }
+    .talk {
+      touch-action: none;
+      user-select: none;
+    }
+    .tooltip {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      background: #222;
+      color: #fff;
+      font-size: 0.8rem;
+      line-height: 1.3;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px #0005;
+    }
+    .recording-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 20px;
+      background: #351010;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .card > .recording-badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .recording-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff3838;
+      animation: recording-blink 1s ease-in-out infinite alternate;
+    }
+    @keyframes recording-blink {
+      to {
+        opacity: 0.25;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .recording-dot {
+        animation: none;
+      }
+    }
+    main.recording {
+      opacity: 0.5;
+    }
     .toolbar,
     .select-control {
       display: flex;
@@ -2245,6 +2416,8 @@ var oi = 8e3, si = class extends R {
       box-sizing: border-box;
     }
     .media select {
+      height: 44px;
+      box-sizing: border-box;
       max-width: none;
       color: #fff;
       background: #222c;
@@ -2315,7 +2488,7 @@ var oi = 8e3, si = class extends R {
   `;
 	}
 };
-customElements.get("ha-camera-console") || customElements.define("ha-camera-console", si), typeof window < "u" && (window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "ha-camera-console") || window.customCards.push({
+customElements.get("ha-camera-console") || customElements.define("ha-camera-console", ci), typeof window < "u" && (window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "ha-camera-console") || window.customCards.push({
 	type: "ha-camera-console",
 	name: "Camera Console",
 	description: "Open a camera console from your dashboard."

@@ -21,6 +21,8 @@
         "data": {
           "entities": "Additional controls",
           "power": "Camera power switch",
+          "motion": "Motion detection switch",
+          "motion_tracking": "Motion tracking switch",
           "always_on": "Camera is always on",
           "onvif_ptz": "Enable ONVIF movement if supported",
           "button_ptz": "Enable movement using paired buttons",
@@ -46,6 +48,7 @@
       "invalid_camera": "Select an existing camera.",
       "invalid_control": "Select existing supported controls.",
       "invalid_power": "Select a switch for camera power.",
+      "duplicate_switch": "Choose different switches for power, motion detection and motion tracking.",
       "invalid_ptz": "Choose one movement adapter and four distinct directional buttons for button movement.",
       "dashboard_failed": "The dashboard could not be created. Retry or turn off dashboard creation to finish setup.",
       "unsupported_movement": "This camera does not expose a supported ONVIF movement profile."

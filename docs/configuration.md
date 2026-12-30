@@ -16,6 +16,11 @@ without a power switch, enable **Camera is always on**. ONVIF movement,
 private snapshots and recording are separate opt-ins. Enable only operations
 supported by the camera. The wizard never calls camera services.
 
+Optionally pair separate **Motion detection switch** and **Motion tracking
+switch** entities. Tracking controls the camera's own automatic following
+feature when exposed by its HA integration. The console displays the tracking
+button only when a switch is paired. Its state follows Home Assistant.
+
 Use the integration's **Reconfigure** action to change the camera selection
 and mappings. Changes apply when the wizard finishes. Removing the integration
 unregisters its frontend module and discards its configuration. Existing HA
@@ -79,9 +84,14 @@ use controlled paths in authenticated HA media storage. Review the
 
 The speaker button controls local playback when Home Assistant reports an audio
 track. The microphone button appears only when the active WebRTC stream and
-camera support two-way audio. Sending microphone audio requires an explicit
-button press and browser permission. Hiding controls or closing the console
-ends the microphone session. Hardware and browser support may vary.
+camera support two-way audio. Hold the microphone button to talk and release it
+to stop. Keyboard users can hold Space or Enter. Browser permission is required.
+Releasing during connection, leaving the window, hiding controls or closing the
+console cancels transmission. Hardware and browser support may vary.
+
+During a recording, the console shows a red REC indicator and disables camera
+controls. Closing the console leaves the timed HA recording running. The
+`camera.record` action has no stop operation and ends at the selected duration.
 
 Snapshots and recordings are saved under the configured HA local media root in
 `camera_console/<camera>/snapshots/` and `camera_console/<camera>/recordings/`.
