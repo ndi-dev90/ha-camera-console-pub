@@ -89,6 +89,13 @@ to stop. Keyboard users can hold Space or Enter. Browser permission is required.
 Releasing during connection, leaving the window, hiding controls or closing the
 console cancels transmission. Hardware and browser support may vary.
 
+Home Assistant must report `two_way_audio` for the camera entity and play its
+stream over WebRTC. On HA versions with the preview feature, enable **Two-way
+audio** under **Settings → System → Labs**. A camera's built-in speaker or an
+audio track in an RTSP stream alone does not establish a return audio path.
+Check the camera integration's support and the native HA camera dialog if the
+button is missing. See the [HA camera guide](https://www.home-assistant.io/integrations/camera/#two-way-audio).
+
 During a recording, the console shows a red REC indicator and disables camera
 controls. Closing the console leaves the timed HA recording running. The
 `camera.record` action has no stop operation and ends at the selected duration.

@@ -1570,10 +1570,10 @@ var si = 8e3, ci = class extends R {
 	}
 	renderMedia() {
 		let e = this.config;
-		if (!e?.media?.recording) return j;
+		if (!e?.media?.recording && !e?.media?.snapshot) return j;
 		let t = this.media.busy(e.camera);
 		return k`<section class="media" aria-label=${Z.media}>
-      ${e.media.recording ? k`
+      ${e.media?.recording ? k`
               <select
                 aria-label=${Z.duration}
                 title=${Z.duration}
@@ -1589,6 +1589,7 @@ var si = 8e3, ci = class extends R {
               ${this.iconButton(Z.recording, "videocam-outline", () => void this.saveMedia("recording"), t || !Y(this.hass, e, "recording"))}
               ${!Y(this.hass, e, "recording") && !t ? k`<small>${Z.mediaUnavailable}</small>` : j}
             ` : j}
+      ${e.media?.snapshot ? this.iconButton(Z.snapshot, "camera-outline", () => void this.saveMedia("snapshot"), t || !Y(this.hass, e, "snapshot")) : j}
     </section>`;
 	}
 	getCardSize() {
@@ -1958,7 +1959,6 @@ var si = 8e3, ci = class extends R {
                   ${this.renderTalk()}
                   ${this.iconButton(Z.hideControls, "eye-off-outline", () => this.hideControls())}
                   ${this.hass ? this.renderSwitch("power", this.hass, e) : j}
-                  ${e.media?.snapshot ? this.iconButton(Z.snapshot, "camera-outline", () => void this.saveMedia("snapshot"), this.media.busy(e.camera) || !Y(this.hass, e, "snapshot")) : j}
                 </header>
                 ${!this.controlsVisible && this.hass && e.controls.power ? k`<div class="floating-power">
                         ${this.renderSwitch("power", this.hass, e)}
