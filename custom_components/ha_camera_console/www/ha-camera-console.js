@@ -1386,10 +1386,7 @@ var oi = 8e3, si = class extends R {
 			controlsVisible: { state: !0 },
 			joystickOffset: { state: !0 },
 			pending: { state: !0 },
-			actionMessages: { state: !0 },
-			feedback: { state: !0 },
 			streamRevision: { state: !0 },
-			mediaMessage: { state: !0 },
 			duration: { state: !0 },
 			requestedCamera: { state: !0 },
 			configError: { state: !0 },
@@ -1426,7 +1423,7 @@ var oi = 8e3, si = class extends R {
 				...i,
 				name: this.cardName
 			} : i;
-			return JSON.stringify(this.config) !== JSON.stringify(a) && (this.stopPtz(), this.opened && this.closeConsole(), this.configRevision++, this.config = a, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}), this.configError = a ? "" : "Camera is not selected in Camera Console.", !!a;
+			return JSON.stringify(this.config) !== JSON.stringify(a) && (this.stopPtz(), this.opened && this.closeConsole(), this.configRevision++, this.config = a, this.pending = /* @__PURE__ */ new Set()), this.configError = a ? "" : "Camera is not selected in Camera Console.", !!a;
 		} catch {
 			return e === this.loadGeneration && (this.stopPtz(), this.opened && this.closeConsole(), this.configRevision++, this.config = void 0, this.configError = "Camera Console integration is unavailable. Check its setup."), !1;
 		}
@@ -1436,12 +1433,11 @@ var oi = 8e3, si = class extends R {
 			x: 0,
 			y: 0
 		}), this.ptz.busy && this.ptz.stop().catch(() => {
-			this.feedback = X.actionFailed;
+			this.notify(X.actionFailed, "feedback");
 		});
 	}
 	async movePtz(e) {
 		if (!this.config || !this.hass || !this.opened || !dr(this.hass, this.config, e) || this.ptz.busy) return !1;
-		this.feedback = "";
 		let t = this.ptz.move(this.config.ptz?.adapter === "buttons" ? function(e, t) {
 			return {
 				move(n) {
@@ -1480,7 +1476,7 @@ var oi = 8e3, si = class extends R {
 		try {
 			return await t, !0;
 		} catch {
-			return this.feedback = X.actionFailed, !1;
+			return this.notify(X.actionFailed, "feedback"), !1;
 		} finally {
 			this.requestUpdate();
 		}
@@ -1491,7 +1487,7 @@ var oi = 8e3, si = class extends R {
 		}, this.opened = !1, this.controlsVisible = !0, this.joystickOffset = {
 			x: 0,
 			y: 0
-		}, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}, this.feedback = "", this.streamRevision = 0, this.mediaMessage = "", this.duration = 30, this.requestedCamera = "", this.configError = "", this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off";
+		}, this.pending = /* @__PURE__ */ new Set(), this.streamRevision = 0, this.duration = 30, this.requestedCamera = "", this.configError = "", this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off";
 	}
 	setConfig(e) {
 		if (this.stopPtz(), this.loadGeneration++, this.opened && this.closeConsole(), typeof e == "object" && e && "camera" in e && e.camera === "") {
@@ -1509,18 +1505,17 @@ var oi = 8e3, si = class extends R {
 			camera: e.camera,
 			..."name" in e ? { name: e.name } : {}
 		});
-		this.cardName = t.name, this.requestedCamera = t.camera, this.config = void 0, this.configError = "", this.configRevision++, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}, this.feedback = "", this.mediaMessage = "", this.isConnected && this.hass && this.loadConfig();
+		this.cardName = t.name, this.requestedCamera = t.camera, this.config = void 0, this.configError = "", this.configRevision++, this.pending = /* @__PURE__ */ new Set(), this.isConnected && this.hass && this.loadConfig();
 	}
 	async saveMedia(e) {
 		let t = this.config, n = this.hass;
 		if (!t || !n || !this.opened || this.media.busy(t.camera)) return;
 		let r = this.configRevision, i = this.media.save(n, t, e, this.duration);
-		this.requestUpdate();
+		this.notify(X.mediaPending, "media"), this.requestUpdate();
 		try {
-			let e = await i;
-			r === this.configRevision && (this.mediaMessage = `${X.mediaSaved} ${e}`);
+			await i, r === this.configRevision && this.notify(e === "snapshot" ? "Snapshot saved to My media." : "Recording saved to My media.", "media");
 		} catch {
-			r === this.configRevision && (this.mediaMessage = X.actionFailed);
+			r === this.configRevision && this.notify(X.actionFailed, "media");
 		} finally {
 			this.requestUpdate();
 		}
@@ -1529,34 +1524,24 @@ var oi = 8e3, si = class extends R {
 		let e = this.config;
 		if (!e?.media?.snapshot && !e?.media?.recording) return j;
 		let t = this.media.busy(e.camera);
-		return k`<section class="controls media" aria-label=${X.media}>
-      <h3>${X.media}</h3>
+		return k`<section class="media" aria-label=${X.media}>
       ${e.media.snapshot ? this.iconButton(X.snapshot, "camera-outline", () => void this.saveMedia("snapshot"), t || !J(this.hass, e, "snapshot")) : j}
       ${e.media.recording ? k`
-              <label class="control"
-                >${X.duration}
-                <select
-                  .value=${String(this.duration)}
-                  ?disabled=${t}
-                  @change=${(e) => {
+              <select
+                aria-label=${X.duration}
+                title=${X.duration}
+                .value=${String(this.duration)}
+                ?disabled=${t}
+                @change=${(e) => {
 			let t = Number(e.currentTarget.value);
 			q.includes(t) && (this.duration = t);
 		}}
-                >
-                  ${q.map((e) => k`<option
-                        value=${e}
-                        ?selected=${e === this.duration}
-                      >
-                        ${e} ${X.seconds}
-                      </option>`)}
-                </select>
-              </label>
+              >
+                ${q.map((e) => k`<option value=${e} ?selected=${e === this.duration}>${e} s</option>`)}
+              </select>
               ${this.iconButton(X.recording, "videocam-outline", () => void this.saveMedia("recording"), t || !J(this.hass, e, "recording"))}
-              ${J(this.hass, e, "recording") ? j : k`<small>${X.mediaUnavailable}</small>`}
+              ${!J(this.hass, e, "recording") && !t ? k`<small>${X.mediaUnavailable}</small>` : j}
             ` : j}
-      <p role="status" aria-live="polite">
-        ${t ? X.mediaPending : this.mediaMessage}
-      </p>
     </section>`;
 	}
 	getCardSize() {
@@ -1572,7 +1557,7 @@ var oi = 8e3, si = class extends R {
 		return this.renderRoot.querySelector("dialog");
 	}
 	async openConsole() {
-		this.opened || !await this.loadConfig() || this.opened || (this.feedback = "", this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off", this.controlsVisible = !0, this.opened = !0, await this.updateComplete, this.isConnected && this.dialog && !this.dialog.open && this.dialog.showModal(), this.scheduleHide());
+		this.opened || !await this.loadConfig() || this.opened || (this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off", this.controlsVisible = !0, this.opened = !0, await this.updateComplete, this.isConnected && this.dialog && !this.dialog.open && this.dialog.showModal(), this.scheduleHide());
 	}
 	clearHideTimer() {
 		clearTimeout(this.hideTimer), this.hideTimer = void 0;
@@ -1596,7 +1581,7 @@ var oi = 8e3, si = class extends R {
 		};
 		let o = this.joystickDirection;
 		this.joystickDirection = i < 10 ? void 0 : Math.abs(n) > Math.abs(r) ? n < 0 ? "left" : "right" : r < 0 ? "up" : "down", o !== this.joystickDirection && this.ptz.busy && this.ptz.stop().catch(() => {
-			this.feedback = X.actionFailed;
+			this.notify(X.actionFailed, "feedback");
 		});
 	}
 	startJoystick(e) {
@@ -1620,37 +1605,32 @@ var oi = 8e3, si = class extends R {
 		this.stopPtz(), this.dialog?.close();
 	}
 	onClose() {
-		this.clearHideTimer(), this.stopPtz(), this.opened = !1, this.feedback = "", this.updateComplete.then(() => this.renderRoot.querySelector(".open")?.focus());
+		this.clearHideTimer(), this.stopPtz(), this.opened = !1, this.updateComplete.then(() => this.renderRoot.querySelector(".open")?.focus());
+	}
+	notify(e, t) {
+		this.dispatchEvent(new CustomEvent("hass-notification", {
+			detail: {
+				message: e,
+				id: `camera-console-${this.config?.camera ?? this.requestedCamera}-${t}`
+			},
+			bubbles: !0,
+			composed: !0
+		}));
 	}
 	async runAction(e, t) {
 		if (this.pending.has(e)) return;
 		let n = this.configRevision;
-		this.pending = /* @__PURE__ */ new Set([...this.pending, e]), this.actionMessages = {
-			...this.actionMessages,
-			[e]: ""
-		};
+		this.pending = /* @__PURE__ */ new Set([...this.pending, e]), this.notify(X.requestPending, e);
 		try {
-			await t(), n === this.configRevision && (this.actionMessages = {
-				...this.actionMessages,
-				[e]: X.requestSent
-			});
+			await t(), n === this.configRevision && this.notify(X.requestSent, e);
 		} catch {
-			n === this.configRevision && (this.actionMessages = {
-				...this.actionMessages,
-				[e]: X.actionFailed
-			});
+			n === this.configRevision && this.notify(X.actionFailed, e);
 		} finally {
 			if (n === this.configRevision) {
 				let t = new Set(this.pending);
 				t.delete(e), this.pending = t;
 			}
 		}
-	}
-	controlMessage(e) {
-		let t = this.pending.has(e) ? X.requestPending : this.actionMessages[e] ?? "";
-		return t ? k`<p class="control-message" role="status" aria-live="polite">
-      ${t}
-    </p>` : j;
 	}
 	renderView(e) {
 		let t = this.config;
@@ -1702,7 +1682,7 @@ var oi = 8e3, si = class extends R {
 	}
 	toggleMicrophone() {
 		this.twoWay && this.player?.toggleMicrophone().catch(() => {
-			this.microphone = "denied", this.feedback = "Microphone audio could not be started.";
+			this.microphone = "denied", this.notify("Microphone audio could not be started.", "microphone");
 		});
 	}
 	renderSwitch(e, t, n) {
@@ -1738,7 +1718,7 @@ var oi = 8e3, si = class extends R {
 				entity_id: r,
 				option: l
 			}).catch(() => {
-				this.feedback = X.actionFailed;
+				this.notify(X.actionFailed, "feedback");
 			}));
 		}}
       >
@@ -1751,8 +1731,7 @@ var oi = 8e3, si = class extends R {
 		let e = this.config, t = this.hass;
 		if (!e || !t) return j;
 		let n = V(t, e.controls.sensitivity), r = K(n), i = er(n);
-		return !e.controls.power && !e.controls.motion && !e.controls.night_mode && !e.controls.resolution && !e.controls.sensitivity ? j : k`<section class="controls toolbar" aria-label=${X.controls}>
-      ${this.renderSwitch("power", t, e)}
+		return !e.controls.motion && !e.controls.night_mode && !e.controls.resolution && !e.controls.sensitivity ? j : k`<section class="controls toolbar" aria-label=${X.controls}>
       ${this.renderSwitch("motion", t, e)}
       ${this.renderSelect("night_mode", t, e)}
       ${this.renderSelect("resolution", t, e)}
@@ -1772,8 +1751,6 @@ var oi = 8e3, si = class extends R {
 		}}
               />
             </label>` : j}
-      ${this.controlMessage("power")} ${this.controlMessage("motion")}
-      ${this.controlMessage("night")} ${this.controlMessage("sensitivity")}
     </section>`;
 	}
 	renderPtz() {
@@ -1833,7 +1810,6 @@ var oi = 8e3, si = class extends R {
         <div class="caption">
           <strong>${n}</strong><span>${this.cameraStatus()}</span>
         </div>
-        ${!this.opened && e.controls.power ? this.controlMessage("power") : j}
         <button
           class="open"
           aria-label=${X.open + ": " + n}
@@ -1889,7 +1865,11 @@ var oi = 8e3, si = class extends R {
                   ${this.hasAudio ? this.iconButton(this.muted ? X.unmute : X.mute, this.muted ? "volume-mute-outline" : "volume-high-outline", () => this.toggleMute(), !1, !this.muted) : j}
                   ${this.twoWay ? this.iconButton(this.microphone === "on" || this.microphone === "connecting" ? X.stopMicrophone : X.microphone, this.microphone === "on" || this.microphone === "connecting" ? "mic-outline" : "mic-off-outline", () => this.toggleMicrophone(), this.microphone === "denied", this.microphone === "on") : j}
                   ${this.iconButton(X.hideControls, "eye-off-outline", () => this.hideControls())}
+                  ${this.hass ? this.renderSwitch("power", this.hass, e) : j}
                 </header>
+                ${!this.controlsVisible && this.hass && e.controls.power ? k`<div class="floating-power">
+                        ${this.renderSwitch("power", this.hass, e)}
+                      </div>` : j}
                 ${this.controlsVisible ? this.renderJoystick() : j}
                 <main
                   id="console-controls"
@@ -1904,7 +1884,6 @@ var oi = 8e3, si = class extends R {
                           .entities=${e.controls.entities}
                         ></ha-console-entity-controls>` : j}
                   ${this.renderMedia()}
-                  ${this.feedback ? k`<p class="feedback" role="status" aria-live="polite">${this.feedback}</p>` : j}
                 </main>
               </ha-card>` : j}
       </dialog>
@@ -2084,6 +2063,12 @@ var oi = 8e3, si = class extends R {
     header[hidden] {
       display: none;
     }
+    .floating-power {
+      position: absolute;
+      top: 0.75rem;
+      right: 1rem;
+      z-index: 4;
+    }
     header button {
       color: #fff;
       background: #222c;
@@ -2118,7 +2103,6 @@ var oi = 8e3, si = class extends R {
       overflow: auto;
       padding: 0.75rem;
       box-sizing: border-box;
-      background: linear-gradient(transparent, #0006);
     }
     main[hidden] {
       display: none;
@@ -2158,11 +2142,7 @@ var oi = 8e3, si = class extends R {
       box-sizing: border-box;
     }
     .controls {
-      padding: 0.5rem 0.75rem;
-      border: 1px solid #ffffff40;
-      border-radius: 12px;
       color: #fff;
-      background: #222c;
     }
     .controls:not(.media) {
       display: flex;
@@ -2183,10 +2163,6 @@ var oi = 8e3, si = class extends R {
       color: #fff;
       background: #222c;
       border-color: #ffffff60;
-    }
-    .controls .control-message {
-      flex-basis: 100%;
-      order: 1;
     }
     .ptz {
       display: flex;
@@ -2258,11 +2234,22 @@ var oi = 8e3, si = class extends R {
       background: #fffc;
       pointer-events: none;
     }
-    .media button {
-      margin-top: 0.75rem;
+    .media {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-left: auto;
+      color: #fff;
+      max-width: 100%;
+      box-sizing: border-box;
     }
-    .media p {
-      overflow-wrap: anywhere;
+    .media select {
+      max-width: none;
+      color: #fff;
+      background: #222c;
+      border: 1px solid #ffffff60;
+      border-radius: 18px;
     }
     .control {
       display: flex;
@@ -2293,18 +2280,6 @@ var oi = 8e3, si = class extends R {
       width: 22px;
       height: 22px;
       accent-color: var(--primary-color, #03a9f4);
-    }
-    .feedback:empty,
-    .control-message:empty {
-      display: none;
-    }
-    .feedback,
-    .control-message {
-      color: var(--secondary-text-color, #666);
-    }
-    .control-message {
-      margin: 0.25rem 0;
-      font-size: 0.85rem;
     }
     @media (max-width: 520px) {
       header {
