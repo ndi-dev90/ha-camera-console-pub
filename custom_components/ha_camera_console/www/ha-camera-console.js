@@ -2130,7 +2130,7 @@ var si = 8e3, ci = class extends R {
       );
       max-height: none;
       border: 0;
-      border-radius: var(--ha-card-border-radius, 16px);
+      border-radius: var(--camera-console-dialog-radius, 16px);
       padding: 0;
       overflow: hidden;
       color: var(--primary-text-color, #222);

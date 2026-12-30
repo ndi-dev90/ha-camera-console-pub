@@ -13,5 +13,5 @@
   "issue_tracker": "https://github.com/ndi-dev90/ha-camera-console-pub/issues",
   "iot_class": "local_push",
   "requirements": [],
-  "version": "0.2.3"
+  "version": "0.2.4"
 }
