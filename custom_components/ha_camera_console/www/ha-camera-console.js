@@ -1,0 +1,2138 @@
+/*! Lit license
+BSD 3-Clause License
+
+Copyright (c) 2017 Google LLC. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+// node_modules/@lit/reactive-element/css-tag.js
+var f = globalThis, p = f.ShadowRoot && (f.ShadyCSS === void 0 || f.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, m = Symbol(), oe = /* @__PURE__ */ new WeakMap(), i = class {
+	constructor(e, t, n) {
+		if (this._$cssResult$ = !0, n !== m) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+		this.cssText = e, this.t = t;
+	}
+	get styleSheet() {
+		let e = this.o, t = this.t;
+		if (p && e === void 0) {
+			let n = t !== void 0 && t.length === 1;
+			n && (e = oe.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), n && oe.set(t, e));
+		}
+		return e;
+	}
+	toString() {
+		return this.cssText;
+	}
+}, a = (e) => new i(typeof e == "string" ? e : e + "", void 0, m), o = (e, ...t) => new i(e.length === 1 ? e[0] : t.reduce((t, n, r) => t + ((e) => {
+	if (!0 === e._$cssResult$) return e.cssText;
+	if (typeof e == "number") return e;
+	throw Error("Value passed to 'css' function must be a 'css' function result: " + e + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+})(n) + e[r + 1], e[0]), e, m), s = (e, t) => {
+	if (p) e.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+	else for (let n of t) {
+		let t = document.createElement("style"), r = f.litNonce;
+		r !== void 0 && t.setAttribute("nonce", r), t.textContent = n.cssText, e.appendChild(t);
+	}
+}, c = p ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((e) => {
+	let t = "";
+	for (let n of e.cssRules) t += n.cssText;
+	return a(t);
+})(e) : e, 
+// node_modules/@lit/reactive-element/reactive-element.js
+{ is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: ee, getOwnPropertySymbols: te, getPrototypeOf: ne } = Object, e = globalThis, t = e.trustedTypes, re = t ? t.emptyScript : "", n = e.reactiveElementPolyfillSupport, h = (e, t) => e, g = {
+	toAttribute(e, t) {
+		switch (t) {
+			case Boolean:
+				e = e ? re : null;
+				break;
+			case Object:
+			case Array: e = e == null ? e : JSON.stringify(e);
+		}
+		return e;
+	},
+	fromAttribute(e, t) {
+		let n = e;
+		switch (t) {
+			case Boolean:
+				n = e !== null;
+				break;
+			case Number:
+				n = e === null ? null : Number(e);
+				break;
+			case Object:
+			case Array: try {
+				n = JSON.parse(e);
+			} catch {
+				n = null;
+			}
+		}
+		return n;
+	}
+}, ie = (e, t) => !l(e, t), ae = {
+	attribute: !0,
+	type: String,
+	converter: g,
+	reflect: !1,
+	useDefault: !1,
+	hasChanged: ie
+};
+Symbol.metadata ??= Symbol("metadata"), e.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+var _ = class extends HTMLElement {
+	static addInitializer(e) {
+		this._$Ei(), (this.l ??= []).push(e);
+	}
+	static get observedAttributes() {
+		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
+	}
+	static createProperty(e, t = ae) {
+		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
+			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
+			r !== void 0 && u(this.prototype, e, r);
+		}
+	}
+	static getPropertyDescriptor(e, t, n) {
+		let { get: r, set: i } = d(this.prototype, e) ?? {
+			get() {
+				return this[t];
+			},
+			set(e) {
+				this[t] = e;
+			}
+		};
+		return {
+			get: r,
+			set(t) {
+				let a = r?.call(this);
+				i?.call(this, t), this.requestUpdate(e, a, n);
+			},
+			configurable: !0,
+			enumerable: !0
+		};
+	}
+	static getPropertyOptions(e) {
+		return this.elementProperties.get(e) ?? ae;
+	}
+	static _$Ei() {
+		if (this.hasOwnProperty(h("elementProperties"))) return;
+		let e = ne(this);
+		e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
+	}
+	static finalize() {
+		if (this.hasOwnProperty(h("finalized"))) return;
+		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(h("properties"))) {
+			let e = this.properties, t = [...ee(e), ...te(e)];
+			for (let n of t) this.createProperty(n, e[n]);
+		}
+		let e = this[Symbol.metadata];
+		if (e !== null) {
+			let t = litPropertyMetadata.get(e);
+			if (t !== void 0) for (let [e, n] of t) this.elementProperties.set(e, n);
+		}
+		this._$Eh = /* @__PURE__ */ new Map();
+		for (let [e, t] of this.elementProperties) {
+			let n = this._$Eu(e, t);
+			n !== void 0 && this._$Eh.set(n, e);
+		}
+		this.elementStyles = this.finalizeStyles(this.styles);
+	}
+	static finalizeStyles(e) {
+		let t = [];
+		if (Array.isArray(e)) {
+			let n = new Set(e.flat(1 / 0).reverse());
+			for (let e of n) t.unshift(c(e));
+		} else e !== void 0 && t.push(c(e));
+		return t;
+	}
+	static _$Eu(e, t) {
+		let n = t.attribute;
+		return !1 === n ? void 0 : typeof n == "string" ? n : typeof e == "string" ? e.toLowerCase() : void 0;
+	}
+	constructor() {
+		super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
+	}
+	_$Ev() {
+		this._$ES = new Promise((e) => this.enableUpdating = e), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), this.constructor.l?.forEach((e) => e(this));
+	}
+	addController(e) {
+		(this._$EO ??= /* @__PURE__ */ new Set()).add(e), this.renderRoot !== void 0 && this.isConnected && e.hostConnected?.();
+	}
+	removeController(e) {
+		this._$EO?.delete(e);
+	}
+	_$E_() {
+		let e = /* @__PURE__ */ new Map(), t = this.constructor.elementProperties;
+		for (let n of t.keys()) this.hasOwnProperty(n) && (e.set(n, this[n]), delete this[n]);
+		e.size > 0 && (this._$Ep = e);
+	}
+	createRenderRoot() {
+		let e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
+		return s(e, this.constructor.elementStyles), e;
+	}
+	connectedCallback() {
+		this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((e) => e.hostConnected?.());
+	}
+	enableUpdating(e) {}
+	disconnectedCallback() {
+		this._$EO?.forEach((e) => e.hostDisconnected?.());
+	}
+	attributeChangedCallback(e, t, n) {
+		this._$AK(e, n);
+	}
+	_$ET(e, t) {
+		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
+		if (r !== void 0 && !0 === n.reflect) {
+			let i = (n.converter?.toAttribute === void 0 ? g : n.converter).toAttribute(t, n.type);
+			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
+		}
+	}
+	_$AK(e, t) {
+		let n = this.constructor, r = n._$Eh.get(e);
+		if (r !== void 0 && this._$Em !== r) {
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? g : e.converter;
+			this._$Em = r;
+			let a = i.fromAttribute(t, e.type);
+			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
+		}
+	}
+	requestUpdate(e, t, n, r = !1, i) {
+		if (e !== void 0) {
+			let a = this.constructor;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? ie)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			this.C(e, t, n);
+		}
+		!1 === this.isUpdatePending && (this._$ES = this._$EP());
+	}
+	C(e, t, { useDefault: n, reflect: r, wrapped: i }, a) {
+		n && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, a ?? t ?? this[e]), !0 !== i || a !== void 0) || (this._$AL.has(e) || (this.hasUpdated || n || (t = void 0), this._$AL.set(e, t)), !0 === r && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
+	}
+	async _$EP() {
+		this.isUpdatePending = !0;
+		try {
+			await this._$ES;
+		} catch (e) {
+			Promise.reject(e);
+		}
+		let e = this.scheduleUpdate();
+		return e != null && await e, !this.isUpdatePending;
+	}
+	scheduleUpdate() {
+		return this.performUpdate();
+	}
+	performUpdate() {
+		if (!this.isUpdatePending) return;
+		if (!this.hasUpdated) {
+			if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
+				for (let [e, t] of this._$Ep) this[e] = t;
+				this._$Ep = void 0;
+			}
+			let e = this.constructor.elementProperties;
+			if (e.size > 0) for (let [t, n] of e) {
+				let { wrapped: e } = n, r = this[t];
+				!0 !== e || this._$AL.has(t) || r === void 0 || this.C(t, void 0, n, r);
+			}
+		}
+		let e = !1, t = this._$AL;
+		try {
+			(e = this.shouldUpdate(t)) ? (this.willUpdate(t), this._$EO?.forEach((e) => e.hostUpdate?.()), this.update(t)) : this._$EM();
+		} catch (t) {
+			throw e = !1, this._$EM(), t;
+		}
+		e && this._$AE(t);
+	}
+	willUpdate(e) {}
+	_$AE(e) {
+		this._$EO?.forEach((e) => e.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
+	}
+	_$EM() {
+		this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
+	}
+	get updateComplete() {
+		return this.getUpdateComplete();
+	}
+	getUpdateComplete() {
+		return this._$ES;
+	}
+	shouldUpdate(e) {
+		return !0;
+	}
+	update(e) {
+		this._$Eq &&= this._$Eq.forEach((e) => this._$ET(e, this[e])), this._$EM();
+	}
+	updated(e) {}
+	firstUpdated(e) {}
+};
+_.elementStyles = [], _.shadowRootOptions = { mode: "open" }, _[h("elementProperties")] = /* @__PURE__ */ new Map(), _[h("finalized")] = /* @__PURE__ */ new Map(), n?.({ ReactiveElement: _ }), (e.reactiveElementVersions ??= []).push("2.1.2");
+// node_modules/lit-html/lit-html.js
+var r = globalThis, se = (e) => e, v = r.trustedTypes, ce = v ? v.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, y = "$lit$", b = `lit$${Math.random().toFixed(9).slice(2)}$`, x = "?" + b, le = `<${x}>`, S = document, C = () => S.createComment(""), w = (e) => e === null || typeof e != "object" && typeof e != "function", T = Array.isArray, ue = (e) => T(e) || typeof e?.[Symbol.iterator] == "function", E = "[ 	\n\f\r]", D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, de = /-->/g, et = />/g, O = RegExp(`>|${E}(?:([^\\s"'>=/]+)(${E}*=${E}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), tt = /'/g, nt = /"/g, rt = /^(?:script|style|textarea|title)$/i, k = ((e) => (t, ...n) => ({
+	_$litType$: e,
+	strings: t,
+	values: n
+}))(1), A = Symbol.for("lit-noChange"), j = Symbol.for("lit-nothing"), it = /* @__PURE__ */ new WeakMap(), M = S.createTreeWalker(S, 129);
+function at(e, t) {
+	if (!T(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return ce === void 0 ? t : ce.createHTML(t);
+}
+var ot = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = D;
+	for (let t = 0; t < n; t++) {
+		let n = e[t], s, c, l = -1, u = 0;
+		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === D ? c[1] === "!--" ? o = de : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = O) : (rt.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = O) : o = et : o === O ? c[0] === ">" ? (o = i ?? D, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? O : c[3] === "\"" ? nt : tt) : o === nt || o === tt ? o = O : o === de || o === et ? o = D : (o = O, i = void 0);
+		let d = o === O && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === D ? n + le : l >= 0 ? (r.push(s), n.slice(0, l) + y + n.slice(l) + b + d) : n + b + (l === -2 ? t : d);
+	}
+	return [at(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, N = class e {
+	constructor({ strings: t, _$litType$: n }, r) {
+		let i;
+		this.parts = [];
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = ot(t, n);
+		if (this.el = e.createElement(l, r), M.currentNode = this.el.content, n === 2 || n === 3) {
+			let e = this.el.content.firstChild;
+			e.replaceWith(...e.childNodes);
+		}
+		for (; (i = M.nextNode()) !== null && c.length < s;) {
+			if (i.nodeType === 1) {
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(y)) {
+					let t = u[o++], n = i.getAttribute(e).split(b), r = /([.?@])?(.*)/.exec(t);
+					c.push({
+						type: 1,
+						index: a,
+						name: r[2],
+						strings: n,
+						ctor: r[1] === "." ? ct : r[1] === "?" ? lt : r[1] === "@" ? ut : I
+					}), i.removeAttribute(e);
+				} else e.startsWith(b) && (c.push({
+					type: 6,
+					index: a
+				}), i.removeAttribute(e));
+				if (rt.test(i.tagName)) {
+					let e = i.textContent.split(b), t = e.length - 1;
+					if (t > 0) {
+						i.textContent = v ? v.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], C()), M.nextNode(), c.push({
+							type: 2,
+							index: ++a
+						});
+						i.append(e[t], C());
+					}
+				}
+			} else if (i.nodeType === 8) {
+				if (i.data === x) c.push({
+					type: 2,
+					index: a
+				});
+				else {
+					let e = -1;
+					for (; (e = i.data.indexOf(b, e + 1)) !== -1;) c.push({
+						type: 7,
+						index: a
+					}), e += b.length - 1;
+				}
+			}
+			a++;
+		}
+	}
+	static createElement(e, t) {
+		let n = S.createElement("template");
+		return n.innerHTML = e, n;
+	}
+};
+function P(e, t, n = e, r) {
+	if (t === A) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = w(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = P(e, i._$AS(e, t.values), i, r)), t;
+}
+var st = class {
+	constructor(e, t) {
+		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
+	}
+	get parentNode() {
+		return this._$AM.parentNode;
+	}
+	get _$AU() {
+		return this._$AM._$AU;
+	}
+	u(e) {
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? S).importNode(t, !0);
+		M.currentNode = r;
+		let i = M.nextNode(), a = 0, o = 0, s = n[0];
+		for (; s !== void 0;) {
+			if (a === s.index) {
+				let t;
+				s.type === 2 ? t = new F(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new dt(i, this, e)), this._$AV.push(t), s = n[++o];
+			}
+			a !== s?.index && (i = M.nextNode(), a++);
+		}
+		return M.currentNode = S, r;
+	}
+	p(e) {
+		let t = 0;
+		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
+	}
+}, F = class e {
+	get _$AU() {
+		return this._$AM?._$AU ?? this._$Cv;
+	}
+	constructor(e, t, n, r) {
+		this.type = 2, this._$AH = j, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+	}
+	get parentNode() {
+		let e = this._$AA.parentNode, t = this._$AM;
+		return t !== void 0 && e?.nodeType === 11 && (e = t.parentNode), e;
+	}
+	get startNode() {
+		return this._$AA;
+	}
+	get endNode() {
+		return this._$AB;
+	}
+	_$AI(e, t = this) {
+		e = P(this, e, t), w(e) ? e === j || e == null || e === "" ? (this._$AH !== j && this._$AR(), this._$AH = j) : e !== this._$AH && e !== A && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ue(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+	}
+	O(e) {
+		return this._$AA.parentNode.insertBefore(e, this._$AB);
+	}
+	T(e) {
+		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
+	}
+	_(e) {
+		this._$AH !== j && w(this._$AH) ? this._$AA.nextSibling.data = e : this.T(S.createTextNode(e)), this._$AH = e;
+	}
+	$(e) {
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = N.createElement(at(n.h, n.h[0]), this.options)), n);
+		if (this._$AH?._$AD === r) this._$AH.p(t);
+		else {
+			let e = new st(r, this), n = e.u(this.options);
+			e.p(t), this.T(n), this._$AH = e;
+		}
+	}
+	_$AC(e) {
+		let t = it.get(e.strings);
+		return t === void 0 && it.set(e.strings, t = new N(e)), t;
+	}
+	k(t) {
+		T(this._$AH) || (this._$AH = [], this._$AR());
+		let n = this._$AH, r, i = 0;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(C()), this.O(C()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
+	}
+	_$AR(e = this._$AA.nextSibling, t) {
+		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
+			let t = se(e).nextSibling;
+			se(e).remove(), e = t;
+		}
+	}
+	setConnected(e) {
+		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
+	}
+}, I = class {
+	get tagName() {
+		return this.element.tagName;
+	}
+	get _$AU() {
+		return this._$AM._$AU;
+	}
+	constructor(e, t, n, r, i) {
+		this.type = 1, this._$AH = j, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = j;
+	}
+	_$AI(e, t = this, n, r) {
+		let i = this.strings, a = !1;
+		if (i === void 0) e = P(this, e, t, 0), (a = !w(e) || e !== this._$AH && e !== A) && (this._$AH = e);
+		else {
+			let r = e, o, s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) (s = P(this, r[n + o], t, o)) === A && (s = this._$AH[o]), a ||= !w(s) || s !== this._$AH[o], s === j ? e = j : e !== j && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+		}
+		a && !r && this.j(e);
+	}
+	j(e) {
+		e === j ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+	}
+}, ct = class extends I {
+	constructor() {
+		super(...arguments), this.type = 3;
+	}
+	j(e) {
+		this.element[this.name] = e === j ? void 0 : e;
+	}
+}, lt = class extends I {
+	constructor() {
+		super(...arguments), this.type = 4;
+	}
+	j(e) {
+		this.element.toggleAttribute(this.name, !!e && e !== j);
+	}
+}, ut = class extends I {
+	constructor(e, t, n, r, i) {
+		super(e, t, n, r, i), this.type = 5;
+	}
+	_$AI(e, t = this) {
+		if ((e = P(this, e, t, 0) ?? j) === A) return;
+		let n = this._$AH, r = e === j && n !== j || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== j && (n === j || r);
+		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
+	}
+	handleEvent(e) {
+		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
+	}
+}, dt = class {
+	constructor(e, t, n) {
+		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
+	}
+	get _$AU() {
+		return this._$AM._$AU;
+	}
+	_$AI(e) {
+		P(this, e);
+	}
+}, en = {
+	M: y,
+	P: b,
+	A: x,
+	C: 1,
+	L: ot,
+	R: st,
+	D: ue,
+	V: P,
+	I: F,
+	H: I,
+	N: lt,
+	U: ut,
+	B: ct,
+	F: dt
+};
+(0, r.litHtmlPolyfillSupport)?.(N, F), (r.litHtmlVersions ??= []).push("3.3.3");
+var tn = (e, t, n) => {
+	let r = n?.renderBefore ?? t, i = r._$litPart$;
+	if (i === void 0) {
+		let e = n?.renderBefore ?? null;
+		r._$litPart$ = i = new F(t.insertBefore(C(), e), e, void 0, n ?? {});
+	}
+	return i._$AI(e), i;
+}, 
+// node_modules/lit-element/lit-element.js
+L = globalThis, R = class extends _ {
+	constructor() {
+		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
+	}
+	createRenderRoot() {
+		let e = super.createRenderRoot();
+		return this.renderOptions.renderBefore ??= e.firstChild, e;
+	}
+	update(e) {
+		let t = this.render();
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = tn(t, this.renderRoot, this.renderOptions);
+	}
+	connectedCallback() {
+		super.connectedCallback(), this._$Do?.setConnected(!0);
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this._$Do?.setConnected(!1);
+	}
+	render() {
+		return A;
+	}
+};
+R._$litElement$ = !0, R.finalized = !0, L.litElementHydrateSupport?.({ LitElement: R }), (0, L.litElementPolyfillSupport)?.({ LitElement: R }), (L.litElementVersions ??= []).push("4.2.2");
+var nn = class {
+	constructor(e) {}
+	get _$AU() {
+		return this._$AM._$AU;
+	}
+	_$AT(e, t, n) {
+		this._$Ct = e, this._$AM = t, this._$Ci = n;
+	}
+	_$AS(e, t) {
+		return this.update(e, t);
+	}
+	update(e, t) {
+		return this.render(...t);
+	}
+}, 
+// node_modules/lit-html/directive-helpers.js
+{ I: rn } = en, an = {}, on = (e, t = an) => e._$AH = t, 
+// node_modules/lit-html/directives/keyed.js
+sn = ((e) => (...t) => ({
+	_$litDirective$: e,
+	values: t
+}))(class extends nn {
+	constructor() {
+		super(...arguments), this.key = j;
+	}
+	render(e, t) {
+		return this.key = e, t;
+	}
+	update(e, [t, n]) {
+		return t !== this.key && (on(e), this.key = t), n;
+	}
+});
+// src/config.ts
+function z(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function B(e, t, n) {
+	if (typeof e != "string" || !RegExp(`^${t}\\.[a-z0-9_]+$`).test(e)) throw Error(`${n} must be a valid ${t} entity ID.`);
+	return e;
+}
+function cn(e) {
+	if (!z(e)) throw Error("Card configuration must be an object.");
+	for (let t of Object.keys(e)) if (![
+		"type",
+		"camera",
+		"name",
+		"controls",
+		"assume_always_on",
+		"ptz",
+		"media"
+	].includes(t)) throw Error(`Unknown card option: ${t}.`);
+	if (e.name !== void 0 && (typeof e.name != "string" || !e.name.trim())) throw Error("name must be a nonempty string.");
+	let t = e.controls ?? {};
+	if (e.media !== void 0 && (!z(e.media) || Object.entries(e.media).some(([e, t]) => !["snapshot", "recording"].includes(e) || typeof t != "boolean"))) throw Error("media must contain boolean snapshot or recording options.");
+	if (e.ptz !== void 0) {
+		let t = e.ptz;
+		if (!z(t)) throw Error("Invalid PTZ configuration.");
+		if (t.adapter === "onvif") {
+			if (Object.keys(t).some((e) => e !== "adapter")) throw Error("Invalid ONVIF configuration.");
+		} else if (t.adapter === "buttons") {
+			let e = t.buttons;
+			if (!z(e) || Object.keys(t).some((e) => !["adapter", "buttons"].includes(e)) || Object.keys(e).length !== 4 || [
+				"left",
+				"right",
+				"up",
+				"down"
+			].some((t) => typeof e[t] != "string" || !/^button\.[a-z0-9_]+$/.test(e[t])) || new Set(Object.values(e)).size !== 4) throw Error("PTZ requires four distinct button entities.");
+		} else throw Error("Unknown PTZ adapter.");
+	}
+	if (e.assume_always_on !== void 0 && typeof e.assume_always_on != "boolean") throw Error("assume_always_on must be a boolean.");
+	if (!z(t)) throw Error("controls must be an object.");
+	for (let e of Object.keys(t)) if (![
+		"power",
+		"night_mode",
+		"motion",
+		"sensitivity",
+		"entities"
+	].includes(e)) throw Error(`Unknown control: ${e}.`);
+	if (t.entities !== void 0 && (!Array.isArray(t.entities) || !t.entities.every((e) => typeof e == "string" && /^(?!camera\.)[a-z_]+\.[a-z0-9_]+$/.test(e)))) throw Error("entities must be a list of non-camera entity IDs.");
+	if (t.power !== void 0 && t.power === t.motion) throw Error("Power and motion must use different switches.");
+	return {
+		camera: B(e.camera, "camera", "camera"),
+		name: e.name,
+		assume_always_on: e.assume_always_on === !0,
+		ptz: e.ptz,
+		media: e.media,
+		controls: {
+			power: t.power === void 0 ? void 0 : B(t.power, "switch", "power"),
+			night_mode: t.night_mode === void 0 ? void 0 : B(t.night_mode, "select", "night_mode"),
+			motion: t.motion === void 0 ? void 0 : B(t.motion, "switch", "motion"),
+			sensitivity: t.sensitivity === void 0 ? void 0 : B(t.sensitivity, "number", "sensitivity"),
+			entities: t.entities === void 0 ? void 0 : [...new Set(t.entities)].filter((e) => ![
+				t.power,
+				t.night_mode,
+				t.motion,
+				t.sensitivity
+			].includes(e))
+		}
+	};
+}
+// src/ha/capabilities.ts
+function V(e, t) {
+	return t ? e?.states[t] : void 0;
+}
+function H(e) {
+	return !!e && e.state !== "unavailable" && e.state !== "unknown";
+}
+function U(e, t) {
+	let n = V(e, t.camera);
+	return !H(n) || n.state === "off" ? !1 : t.controls.power ? V(e, t.controls.power)?.state === "on" : t.assume_always_on;
+}
+function W(e) {
+	let t = e?.attributes.options;
+	return Array.isArray(t) && t.every((e) => typeof e == "string") ? t : [];
+}
+function G(e) {
+	return H(e) && ["on", "off"].includes(e.state);
+}
+function K(e) {
+	if (!H(e)) return;
+	let { min: t, max: n, step: r } = e.attributes;
+	if (!(typeof t != "number" || !Number.isFinite(t) || typeof n != "number" || !Number.isFinite(n) || n < t || typeof r != "number" || !Number.isFinite(r) || r <= 0)) return {
+		min: t,
+		max: n,
+		step: r
+	};
+}
+function ln(e, t) {
+	if (!Number.isFinite(e) || e < t.min || e > t.max) return !1;
+	let n = (e - t.min) / t.step;
+	return Math.abs(n - Math.round(n)) < 1e-7;
+}
+function un(e) {
+	if (!H(e) || !e.state.trim()) return;
+	let t = Number(e.state), n = K(e);
+	return n && ln(t, n) ? t : void 0;
+}
+async function dn(e, t, n) {
+	let r = V(e, t);
+	if (typeof n != "boolean" || !t || !/^switch\.[a-z0-9_]+$/.test(t) || !G(r)) throw Error("Switch control is unavailable.");
+	await e.callService("switch", n ? "turn_on" : "turn_off", { entity_id: t });
+}
+async function er(e, t, n) {
+	await dn(e, t.controls.power, n);
+}
+async function tr(e, t, n) {
+	await dn(e, t.controls.motion, n);
+}
+async function nr(e, t, n) {
+	let r = t.controls.sensitivity, i = V(e, r), a = K(i);
+	if (!r || !/^number\.[a-z0-9_]+$/.test(r) || un(i) === void 0 || !a || !ln(n, a)) throw Error("Sensitivity value is unavailable.");
+	await e.callService("number", "set_value", {
+		entity_id: r,
+		value: n
+	});
+}
+async function rr(e, t, n) {
+	let r = t.controls.night_mode, i = V(e, r);
+	if (!r || !/^select\.[a-z0-9_]+$/.test(r) || !H(i) || !W(i).includes(i.state) || !W(i).includes(n)) throw Error("Night mode option is unavailable.");
+	await e.callService("select", "select_option", {
+		entity_id: r,
+		option: n
+	});
+}
+// src/ha/console-config.ts
+async function ir(e) {
+	if (!e.callWS) throw Error("Camera Console integration unavailable.");
+	let t = await e.callWS({ type: "ha_camera_console/config" });
+	if (!t || typeof t != "object" || Array.isArray(t)) throw Error("Invalid Camera Console configuration.");
+	let n = {};
+	for (let [e, r] of Object.entries(t)) {
+		let t = cn(r);
+		if (t.camera !== e) throw Error("Invalid camera binding.");
+		n[e] = t;
+	}
+	return n;
+}
+function ar(e, t) {
+	return e.connection?.subscribeMessage(t, { type: "ha_camera_console/subscribe" });
+}
+// src/ha/media.ts
+var q = [
+	10,
+	30,
+	60
+];
+function J(e, t, n) {
+	if (!t.media?.[n] || !U(e, t)) return !1;
+	if (n === "snapshot") return !0;
+	let r = V(e, t.camera)?.attributes.supported_features;
+	return typeof r == "number" && Number.isInteger(r) && !!(r & 2);
+}
+function or(e, t, n = /* @__PURE__ */ new Date(), r = crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(2))) {
+	if (!/^camera\.[a-z0-9_]+$/.test(e) || !["snapshot", "recording"].includes(t) || !Number.isFinite(n.getTime()) || r.length !== 2) throw Error("Invalid media filename inputs.");
+	let i = n.toISOString().replace(/[-:.]/g, ""), a = Array.from(r, (e) => e.toString(16).padStart(8, "0")).join(""), o = t === "snapshot" ? "jpg" : "mp4";
+	return `/media/ha_camera_console_${e.slice(7)}_${i}_${a}.${o}`;
+}
+var sr = class {
+	constructor() {
+		this.active = /* @__PURE__ */ new Set();
+	}
+	busy(e) {
+		return this.active.has(e);
+	}
+	async save(e, t, n, r = 30) {
+		if (!J(e, t, n) || this.busy(t.camera)) throw Error("Media operation is unavailable.");
+		if (!q.includes(r)) throw Error("Invalid recording duration.");
+		let i = or(t.camera, n);
+		this.active.add(t.camera);
+		let a;
+		try {
+			let o = n === "recording" ? new Promise((e) => {
+				a = setTimeout(e, r * 1e3);
+			}) : Promise.resolve();
+			return await e.callService("camera", n === "snapshot" ? "snapshot" : "record", {
+				entity_id: t.camera,
+				filename: i,
+				...n === "recording" ? {
+					duration: r,
+					lookback: 0
+				} : {}
+			}), await o, i;
+		} finally {
+			clearTimeout(a), this.active.delete(t.camera);
+		}
+	}
+}, 
+// src/ha/ptz.ts
+Y = [
+	"left",
+	"right",
+	"up",
+	"down",
+	"zoom_in",
+	"zoom_out"
+], X = [
+	"left",
+	"right",
+	"up",
+	"down"
+];
+function Z(e, t, n) {
+	if (!U(e, t) || !t.ptz) return !1;
+	if (t.ptz.adapter === "onvif") return !0;
+	if (!X.includes(n)) return !1;
+	let r = e?.states[t.ptz.buttons[n]];
+	return !!r && r.state !== "unavailable";
+}
+function Q(e, t) {
+	return Y.some((n) => Z(e, t, n));
+}
+var cr = class {
+	constructor() {
+		this.active = !1, this.cancelled = !1;
+	}
+	get busy() {
+		return this.active;
+	}
+	async move(e, t) {
+		if (this.active) return;
+		this.active = !0, this.cancelled = !1, this.adapter = e, this.stopping = void 0;
+		let n, r = new Promise((e) => {
+			n = e;
+		});
+		this.finish = n, this.timer = setTimeout(() => {
+			this.stop().catch(() => {}), n();
+		}, 500);
+		try {
+			await e.move(t), this.cancelled ? await e.stop() : (await r, await this.stopping);
+		} catch (t) {
+			try {
+				await e.stop();
+			} catch {}
+			throw t;
+		} finally {
+			clearTimeout(this.timer), this.timer = void 0, this.active = !1, this.adapter = void 0, this.finish = void 0;
+		}
+	}
+	stop() {
+		return !this.active || !this.adapter ? Promise.resolve() : (this.cancelled = !0, clearTimeout(this.timer), this.finish?.(), this.stopping ||= this.adapter.stop(), this.stopping);
+	}
+}, 
+// src/strings.ts
+$ = {
+	open: "Open camera console",
+	close: "Close console",
+	showControls: "Show controls",
+	hideControls: "Hide controls",
+	unavailable: "Camera unavailable",
+	poweredOff: "Camera is powered off",
+	waitingForPower: "Power state unavailable",
+	configurePower: "Configure a power switch or confirm the camera is always on.",
+	retry: "Reload stream",
+	controls: "Camera controls",
+	power: "Camera power",
+	nightMode: "Night mode",
+	motion: "Motion detection",
+	sensitivity: "Motion sensitivity",
+	requestPending: "Sending request to Home Assistant…",
+	requestSent: "Request sent to Home Assistant.",
+	actionFailed: "Home Assistant could not complete the request.",
+	controlUnavailable: "Unavailable",
+	camera: "Camera",
+	movement: "Camera movement",
+	stop: "Stop",
+	media: "Private camera media",
+	snapshot: "Save snapshot",
+	recording: "Save recording",
+	duration: "Recording duration",
+	seconds: "seconds",
+	mediaPending: "Waiting for Home Assistant or the recording duration…",
+	mediaSaved: "Home Assistant request completed. Check My media for",
+	mediaUnavailable: "Media operation unavailable",
+	directions: {
+		left: "Left",
+		right: "Right",
+		up: "Up",
+		down: "Down",
+		zoom_in: "Zoom in",
+		zoom_out: "Zoom out"
+	}
+}, 
+// src/ha/camera-player.ts
+lr = class extends R {
+	static {
+		this.properties = {
+			hass: { attribute: !1 },
+			entity: { type: String },
+			live: {
+				type: Boolean,
+				reflect: !0
+			},
+			failed: { state: !0 }
+		};
+	}
+	static {
+		this.styles = o`
+    :host {
+      display: block;
+      min-width: 0;
+    }
+    .player {
+      width: 100%;
+    }
+    .player > * {
+      display: block;
+      width: 100%;
+    }
+    :host([live]) {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      container-type: size;
+      background: #000;
+      --ha-card-background: #000;
+      --card-background-color: #000;
+      --ha-card-border-width: 0px;
+      --ha-card-border-radius: 0px;
+    }
+    :host([live]) .player {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      transform: translate(-50%, -50%);
+    }
+    .message {
+      padding: 1rem;
+      color: var(--secondary-text-color);
+    }
+  `;
+	}
+	constructor() {
+		super(), this.generation = 0, this.entity = "", this.live = !1, this.failed = !1;
+	}
+	updated(e) {
+		e.has("entity") || e.has("live") ? this.mountCard() : e.has("hass") && this.card && this.hass && (this.card.hass = this.hass);
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.generation++, this.card?.remove(), this.card = void 0;
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.hasUpdated && this.mountCard();
+	}
+	async mountCard() {
+		let e = ++this.generation;
+		if (this.card?.remove(), this.card = void 0, this.failed = !1, this.entity && this.hass) try {
+			if (!window.loadCardHelpers) throw Error("Home Assistant card helpers are unavailable.");
+			let t = await window.loadCardHelpers();
+			if (e !== this.generation || !this.isConnected || !this.hass) return;
+			let n = t.createCardElement({
+				type: "picture-entity",
+				entity: this.entity,
+				camera_view: this.live ? "live" : "auto",
+				fit_mode: "contain",
+				...this.live ? { aspect_ratio: "16:9" } : {},
+				show_name: !1,
+				show_state: !1,
+				tap_action: { action: "none" },
+				hold_action: { action: "none" }
+			});
+			n.hass = this.hass, this.card = n, this.renderRoot.querySelector(".player")?.append(n);
+		} catch {
+			e === this.generation && (this.failed = !0);
+		}
+	}
+	retry() {
+		this.mountCard();
+	}
+	render() {
+		return k`
+      <div class="player"></div>
+      ${this.failed ? k`<div class="message" role="status">
+              Camera player could not be loaded.
+              <button @click=${this.retry}>Retry</button>
+            </div>` : j}
+    `;
+	}
+};
+customElements.get("ha-console-camera-player") || customElements.define("ha-console-camera-player", lr);
+// src/ha/entity-controls.ts
+var ur = class extends R {
+	static {
+		this.properties = {
+			hass: { attribute: !1 },
+			entities: { attribute: !1 },
+			failed: { state: !0 },
+			actionMessage: { state: !0 },
+			pending: { state: !0 }
+		};
+	}
+	constructor() {
+		super(), this.cards = [], this.generation = 0, this.entities = [], this.failed = !1, this.actionMessage = "", this.pending = [];
+	}
+	updated(e) {
+		e.has("entities") || e.has("hass") && !e.get("hass") ? this.mountCard() : e.has("hass") && this.hass && this.cards.forEach((e) => {
+			this.hass && (e.hass = this.hass);
+		});
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.hasUpdated && this.mountCard();
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.generation++, this.cards.forEach((e) => e.remove()), this.cards = [];
+	}
+	async mountCard() {
+		let e = ++this.generation;
+		this.cards.forEach((e) => e.remove()), this.cards = [], this.failed = !1;
+		let t = this.entities.filter((e) => !this.isAction(e) && !this.isDiagnostic(e)), n = this.entities.filter((e) => this.isDiagnostic(e));
+		if ((t.length || n.length) && this.hass) try {
+			if (!window.loadCardHelpers) throw Error("Card helpers unavailable.");
+			let r = await window.loadCardHelpers();
+			if (e !== this.generation || !this.isConnected || !this.hass) return;
+			for (let [e, i] of [[t, ".rows"], [n, ".diagnostic-rows"]]) {
+				if (!e.length) continue;
+				let t = r.createCardElement({
+					type: "entities",
+					show_header_toggle: !1,
+					entities: e
+				});
+				t.hass = this.hass, this.cards.push(t), this.renderRoot.querySelector(i)?.append(t);
+			}
+		} catch {
+			e === this.generation && (this.failed = !0);
+		}
+	}
+	isAction(e) {
+		return /^(button|input_button|notify|text)\./.test(e);
+	}
+	isDiagnostic(e) {
+		return /^(sensor|binary_sensor|event)\./.test(e);
+	}
+	async runEntityAction(e, t) {
+		let n = this.hass?.states[e], r;
+		if (!this.hass || !n || n.state === "unavailable" || this.pending.includes(e)) return;
+		if (e.startsWith("notify.") && t) try {
+			let e = JSON.parse(t.value);
+			if (!Array.isArray(e)) throw Error();
+			r = JSON.stringify(e);
+		} catch {
+			this.actionMessage = "Enter a valid JSON array of action parameters.";
+			return;
+		}
+		let i = String(n.attributes.friendly_name ?? e);
+		if (t && !t.reportValidity() || !window.confirm(`Run ${i}? This action may change or delete camera data.`)) return;
+		let a = e.split(".")[0], o = a === "notify" ? "send_message" : a === "text" ? "set_value" : "press";
+		this.pending = [...this.pending, e];
+		try {
+			await this.hass.callService(a, o, {
+				entity_id: e,
+				...r === void 0 ? {} : { message: r },
+				...a === "text" && t ? { value: t.value } : {}
+			}), t && a === "notify" && (t.value = "[]"), this.actionMessage = "Action sent.";
+		} catch {
+			this.actionMessage = "Camera action failed.";
+		} finally {
+			this.pending = this.pending.filter((t) => t !== e);
+		}
+	}
+	renderAction(e) {
+		let t = this.hass?.states[e], n = String(t?.attributes.friendly_name ?? e), r = !t || t.state === "unavailable" || this.pending.includes(e), i = e.startsWith("notify."), a = e.startsWith("text."), o = t && t.state !== "unknown" && t.state !== "unavailable" ? t.state : "";
+		return k`<div class="action">
+      <span>${n}</span>
+      ${i ? k`<input
+              aria-label=${`${n} parameters (JSON array)`}
+              value="[]"
+              ?disabled=${r}
+            />` : j}
+      ${a ? k`<input
+              aria-label=${n}
+              .value=${o}
+              type=${t?.attributes.mode === "password" ? "password" : "text"}
+              minlength=${Number(t?.attributes.min ?? 0)}
+              maxlength=${Number(t?.attributes.max ?? 255)}
+              ?disabled=${r}
+            />` : j}
+      <button
+        ?disabled=${r}
+        @click=${(t) => {
+			let n = t.currentTarget.parentElement?.querySelector("input") ?? void 0;
+			this.runEntityAction(e, n);
+		}}
+      >
+        ${i ? "Send action" : a ? "Set value" : "Run action"}
+      </button>
+    </div>`;
+	}
+	static {
+		this.styles = o`
+    :host {
+      display: block;
+      color: #fff;
+      --ha-card-background: #222e;
+      --card-background-color: #222e;
+      --primary-text-color: #fff;
+      --secondary-text-color: #ddd;
+      --ha-card-border-width: 0px;
+      --ha-card-border-radius: 12px;
+    }
+    .rows > * {
+      display: block;
+    }
+    .action {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      margin-top: 6px;
+      background: #222e;
+      border-radius: 12px;
+    }
+    .action span {
+      flex: 1 1 160px;
+    }
+    details {
+      padding: 0 8px;
+      margin-top: 6px;
+      background: #222e;
+      border-radius: 12px;
+    }
+    summary {
+      cursor: pointer;
+      padding: 8px 0;
+    }
+    input,
+    button {
+      color: inherit;
+      background: #333;
+      border: 1px solid #888;
+      border-radius: 8px;
+      padding: 8px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+  `;
+	}
+	render() {
+		return k`<div class="rows"></div>
+      ${this.entities.filter((e) => this.isAction(e)).map((e) => this.renderAction(e))}
+      ${this.entities.some((e) => this.isDiagnostic(e)) ? k`<details>
+              <summary>Diagnostics</summary>
+              <div class="diagnostic-rows"></div>
+            </details>` : j}
+      ${this.actionMessage ? k`<p role="status">${this.actionMessage}</p>` : j}
+      ${this.failed ? k`<p role="status">Camera controls could not be loaded.</p>
+              <button @click=${this.mountCard}>Retry</button>` : j}`;
+	}
+};
+customElements.get("ha-console-entity-controls") || customElements.define("ha-console-entity-controls", ur);
+// src/camera-console-editor.ts
+var dr = class extends R {
+	static {
+		this.properties = {
+			hass: { attribute: !1 },
+			camera: { state: !0 },
+			cameras: { state: !0 },
+			status: { state: !0 }
+		};
+	}
+	constructor() {
+		super(), this.generation = 0, this.subscriptionGeneration = 0, this.base = {}, this.camera = "", this.cameras = [], this.status = "loading";
+	}
+	setConfig(e) {
+		this.base = { ...e };
+		for (let e of [
+			"controls",
+			"ptz",
+			"media",
+			"assume_always_on"
+		]) delete this.base[e];
+		this.camera = typeof e.camera == "string" ? e.camera : "";
+	}
+	updated(e) {
+		e.has("hass") && this.hass && !e.get("hass") && (this.watch(), this.load());
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.hasUpdated && this.hass && (this.watch(), this.load());
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.generation++, this.subscriptionGeneration++, this.unsubscribe?.(), this.unsubscribe = void 0;
+	}
+	watch() {
+		if (!this.hass || this.unsubscribe) return;
+		let e = ++this.subscriptionGeneration;
+		ar(this.hass, () => void this.load())?.then((t) => {
+			e !== this.subscriptionGeneration || !this.isConnected ? t() : this.unsubscribe = t;
+		}).catch(() => {});
+	}
+	async load() {
+		let e = ++this.generation;
+		try {
+			if (!this.hass) throw Error("No Home Assistant session.");
+			let t = await ir(this.hass);
+			if (e !== this.generation || !this.isConnected) return;
+			this.cameras = Object.keys(t).sort(), this.status = "ready";
+		} catch {
+			if (e !== this.generation) return;
+			this.cameras = [], this.status = "failed";
+		}
+	}
+	choose(e) {
+		this.camera = e, this.dispatchEvent(new CustomEvent("config-changed", {
+			detail: { config: {
+				...this.base,
+				type: "custom:ha-camera-console",
+				camera: e
+			} },
+			bubbles: !0,
+			composed: !0
+		}));
+	}
+	render() {
+		return k`
+      <label
+        >Configured camera
+        <select
+          aria-label="Configured camera"
+          .value=${this.camera}
+          @change=${(e) => this.choose(e.currentTarget.value)}
+        >
+          <option value="">Choose a camera</option>
+          ${this.cameras.map((e) => k`<option value=${e} ?selected=${e === this.camera}>
+                ${this.hass ? (
+		// src/ha/pairing.ts
+		function(e, t) {
+			let n = e.states[t]?.attributes.friendly_name;
+			return typeof n == "string" ? n : t;
+		})(this.hass, e) : e}
+              </option>`)}
+        </select>
+      </label>
+      ${this.status === "loading" ? k`<p>Loading configured cameras.</p>` : this.status === "failed" ? k`<p role="status">
+                  Set up Camera Console in Settings → Devices &amp; services.
+                </p>
+                <button @click=${this.load}>Retry</button>` : this.cameras.length ? j : k`<p role="status">
+                  Select cameras in the Camera Console integration
+                  configuration.
+                </p>`}
+      <p>
+        Manage camera selection and controls in Settings → Devices &amp;
+        services → Camera Console.
+      </p>
+    `;
+	}
+	static {
+		this.styles = o`
+    :host {
+      display: block;
+      color: var(--primary-text-color);
+    }
+    select,
+    button {
+      font: inherit;
+      color: var(--primary-text-color);
+      background: var(--card-background-color);
+      border: 1px solid var(--divider-color);
+      border-radius: 8px;
+      padding: 0.65rem;
+    }
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 0.3rem;
+    }
+  `;
+	}
+};
+customElements.get("ha-camera-console-editor") || customElements.define("ha-camera-console-editor", dr);
+// src/camera-console.ts
+var ei = 8e3, ti = class extends R {
+	static {
+		this.properties = {
+			hass: { attribute: !1 },
+			config: { state: !0 },
+			opened: { state: !0 },
+			controlsVisible: { state: !0 },
+			joystickOffset: { state: !0 },
+			pending: { state: !0 },
+			actionMessages: { state: !0 },
+			feedback: { state: !0 },
+			streamRevision: { state: !0 },
+			mediaMessage: { state: !0 },
+			duration: { state: !0 },
+			requestedCamera: { state: !0 },
+			configError: { state: !0 }
+		};
+	}
+	disconnectedCallback() {
+		document.removeEventListener("visibilitychange", this.onVisibility), this.clearHideTimer(), this.stopPtz(), this.subscriptionGeneration++, this.unsubscribe?.(), this.unsubscribe = void 0, super.disconnectedCallback();
+	}
+	updated(e) {
+		e.has("hass") && this.hass && !e.get("hass") ? (this.watchConfig(), this.loadConfig()) : e.has("requestedCamera") && this.hass && this.loadConfig(), this.config && !Q(this.hass, this.config) && this.stopPtz();
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.hasUpdated && this.hass && (this.watchConfig(), this.loadConfig()), document.addEventListener("visibilitychange", this.onVisibility);
+	}
+	watchConfig() {
+		let e = this.hass;
+		if (!e || this.unsubscribe) return;
+		let t = ++this.subscriptionGeneration;
+		ar(e, () => void this.loadConfig())?.then((e) => {
+			t !== this.subscriptionGeneration || !this.isConnected ? e() : this.unsubscribe = e;
+		}).catch(() => {});
+	}
+	async loadConfig() {
+		let e = ++this.loadGeneration, t = this.hass, n = this.requestedCamera;
+		if (!t || !n) return !1;
+		try {
+			let r = await ir(t);
+			if (e !== this.loadGeneration || !this.isConnected) return !1;
+			let i = r[n], a = i && this.cardName ? {
+				...i,
+				name: this.cardName
+			} : i;
+			return JSON.stringify(this.config) !== JSON.stringify(a) && (this.stopPtz(), this.opened && this.closeConsole(), this.configRevision++, this.config = a, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}), this.configError = a ? "" : "Camera is not selected in Camera Console.", !!a;
+		} catch {
+			return e === this.loadGeneration && (this.stopPtz(), this.opened && this.closeConsole(), this.configRevision++, this.config = void 0, this.configError = "Camera Console integration is unavailable. Check its setup."), !1;
+		}
+	}
+	stopPtz() {
+		this.joystickPointer = void 0, this.joystickDirection = void 0, this.joystickRun++, (this.joystickOffset.x || this.joystickOffset.y) && (this.joystickOffset = {
+			x: 0,
+			y: 0
+		}), this.ptz.busy && this.ptz.stop().catch(() => {
+			this.feedback = $.actionFailed;
+		});
+	}
+	async movePtz(e) {
+		if (!this.config || !this.hass || !this.opened || !Z(this.hass, this.config, e) || this.ptz.busy) return !1;
+		this.feedback = "";
+		let t = this.ptz.move(this.config.ptz?.adapter === "buttons" ? function(e, t) {
+			return {
+				move(n) {
+					if (!X.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Unsupported direction."));
+					let r = t[n];
+					return !/^button\.[a-z0-9_]+$/.test(r) || !e.states[r] || e.states[r]?.state === "unavailable" ? Promise.reject(/* @__PURE__ */ Error("Movement button unavailable.")) : e.callService("button", "press", { entity_id: r });
+				},
+				stop() {
+					return Promise.resolve();
+				}
+			};
+		}(this.hass, this.config.ptz.buttons) : function(e, t) {
+			if (!/^camera\.[a-z0-9_]+$/.test(t)) throw Error("Invalid camera.");
+			return {
+				move(n) {
+					if (!Y.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Invalid direction."));
+					let r = n === "left" || n === "right" ? "pan" : n === "up" || n === "down" ? "tilt" : "zoom", i = n === "zoom_in" ? "ZOOM_IN" : n === "zoom_out" ? "ZOOM_OUT" : n.toUpperCase(), a = r === "zoom";
+					return e.callService("onvif", "ptz", {
+						entity_id: t,
+						move_mode: a ? "RelativeMove" : "ContinuousMove",
+						...a ? {} : { continuous_duration: .5 },
+						distance: a ? .1 : .3,
+						speed: .3,
+						[r]: i
+					});
+				},
+				stop() {
+					return e.callService("onvif", "ptz", {
+						entity_id: t,
+						move_mode: "Stop"
+					});
+				}
+			};
+		}(this.hass, this.config.camera), e);
+		this.requestUpdate();
+		try {
+			return await t, !0;
+		} catch {
+			return this.feedback = $.actionFailed, !1;
+		} finally {
+			this.requestUpdate();
+		}
+	}
+	constructor() {
+		super(), this.media = new sr(), this.configRevision = 0, this.loadGeneration = 0, this.subscriptionGeneration = 0, this.joystickRun = 0, this.ptz = new cr(), this.onVisibility = () => {
+			document.hidden && this.stopPtz();
+		}, this.opened = !1, this.controlsVisible = !0, this.joystickOffset = {
+			x: 0,
+			y: 0
+		}, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}, this.feedback = "", this.streamRevision = 0, this.mediaMessage = "", this.duration = 30, this.requestedCamera = "", this.configError = "";
+	}
+	setConfig(e) {
+		if (this.stopPtz(), this.loadGeneration++, this.opened && this.closeConsole(), typeof e == "object" && e && "camera" in e && e.camera === "") {
+			this.config = void 0, this.requestedCamera = "";
+			return;
+		}
+		if (typeof e != "object" || !e || !("camera" in e)) throw Error("Select a configured camera.");
+		if ([
+			"controls",
+			"ptz",
+			"media",
+			"assume_always_on"
+		].some((t) => t in e)) throw Error("Configure camera controls in the Camera Console integration.");
+		let t = cn({
+			camera: e.camera,
+			..."name" in e ? { name: e.name } : {}
+		});
+		this.cardName = t.name, this.requestedCamera = t.camera, this.config = void 0, this.configError = "", this.configRevision++, this.pending = /* @__PURE__ */ new Set(), this.actionMessages = {}, this.feedback = "", this.mediaMessage = "", this.isConnected && this.hass && this.loadConfig();
+	}
+	async saveMedia(e) {
+		let t = this.config, n = this.hass;
+		if (!t || !n || !this.opened || this.media.busy(t.camera)) return;
+		let r = this.configRevision, i = this.media.save(n, t, e, this.duration);
+		this.requestUpdate();
+		try {
+			let e = await i;
+			r === this.configRevision && (this.mediaMessage = `${$.mediaSaved} ${e}`);
+		} catch {
+			r === this.configRevision && (this.mediaMessage = $.actionFailed);
+		} finally {
+			this.requestUpdate();
+		}
+	}
+	renderMedia() {
+		let e = this.config;
+		if (!e?.media?.snapshot && !e?.media?.recording) return j;
+		let t = this.media.busy(e.camera);
+		return k`<section class="controls media" aria-label=${$.media}>
+      <h3>${$.media}</h3>
+      ${e.media.snapshot ? k`<button
+              ?disabled=${t || !J(this.hass, e, "snapshot")}
+              @click=${() => void this.saveMedia("snapshot")}
+            >
+              ${$.snapshot}
+            </button>` : j}
+      ${e.media.recording ? k`
+              <label class="control"
+                >${$.duration}
+                <select
+                  .value=${String(this.duration)}
+                  ?disabled=${t}
+                  @change=${(e) => {
+			let t = Number(e.currentTarget.value);
+			q.includes(t) && (this.duration = t);
+		}}
+                >
+                  ${q.map((e) => k`<option
+                        value=${e}
+                        ?selected=${e === this.duration}
+                      >
+                        ${e} ${$.seconds}
+                      </option>`)}
+                </select>
+              </label>
+              <button
+                ?disabled=${t || !J(this.hass, e, "recording")}
+                @click=${() => void this.saveMedia("recording")}
+              >
+                ${$.recording}
+              </button>
+              ${J(this.hass, e, "recording") ? j : k`<small>${$.mediaUnavailable}</small>`}
+            ` : j}
+      <p role="status" aria-live="polite">
+        ${t ? $.mediaPending : this.mediaMessage}
+      </p>
+    </section>`;
+	}
+	getCardSize() {
+		return 3;
+	}
+	static getStubConfig(e) {
+		return { camera: "" };
+	}
+	static getConfigElement() {
+		return document.createElement("ha-camera-console-editor");
+	}
+	get dialog() {
+		return this.renderRoot.querySelector("dialog");
+	}
+	async openConsole() {
+		this.opened || !await this.loadConfig() || this.opened || (this.feedback = "", this.controlsVisible = !0, this.opened = !0, await this.updateComplete, this.isConnected && this.dialog && !this.dialog.open && this.dialog.showModal(), this.scheduleHide());
+	}
+	clearHideTimer() {
+		clearTimeout(this.hideTimer), this.hideTimer = void 0;
+	}
+	scheduleHide() {
+		this.clearHideTimer(), this.opened && this.controlsVisible && (this.hideTimer = setTimeout(() => {
+			this.joystickPointer !== void 0 || this.renderRoot.querySelector("header :focus-visible, main :focus-visible, .joystick :focus-visible") ? this.scheduleHide() : this.hideControls();
+		}, ei));
+	}
+	hideControls(e) {
+		this.clearHideTimer(), this.stopPtz(), this.controlsVisible = !1, e?.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".reveal")?.focus());
+	}
+	showControls(e) {
+		this.controlsVisible = !0, this.scheduleHide(), e.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".close")?.focus());
+	}
+	updateJoystick(e) {
+		let t = e.currentTarget.getBoundingClientRect(), n = e.clientX - (t.left + t.width / 2), r = e.clientY - (t.top + t.height / 2), i = Math.hypot(n, r), a = i > 30 ? 30 / i : 1;
+		this.joystickOffset = {
+			x: n * a,
+			y: r * a
+		};
+		let o = this.joystickDirection;
+		this.joystickDirection = i < 10 ? void 0 : Math.abs(n) > Math.abs(r) ? n < 0 ? "left" : "right" : r < 0 ? "up" : "down", o !== this.joystickDirection && this.ptz.busy && this.ptz.stop().catch(() => {
+			this.feedback = $.actionFailed;
+		});
+	}
+	startJoystick(e) {
+		if (!this.config || !Q(this.hass, this.config) || this.ptz.busy || this.joystickPointer !== void 0) return;
+		e.preventDefault(), this.joystickPointer = e.pointerId, e.currentTarget.setPointerCapture(e.pointerId), this.updateJoystick(e);
+		let t = ++this.joystickRun;
+		this.runJoystick(t);
+	}
+	async runJoystick(e) {
+		for (; e === this.joystickRun && this.joystickPointer !== void 0;) {
+			let e = this.joystickDirection;
+			if (e) {
+				if (!await this.movePtz(e)) {
+					this.stopPtz();
+					return;
+				}
+			} else await new Promise((e) => setTimeout(e, 50));
+		}
+	}
+	closeConsole() {
+		this.stopPtz(), this.dialog?.close();
+	}
+	onClose() {
+		this.clearHideTimer(), this.stopPtz(), this.opened = !1, this.feedback = "", this.updateComplete.then(() => this.renderRoot.querySelector(".open")?.focus());
+	}
+	async runAction(e, t) {
+		if (this.pending.has(e)) return;
+		let n = this.configRevision;
+		this.pending = /* @__PURE__ */ new Set([...this.pending, e]), this.actionMessages = {
+			...this.actionMessages,
+			[e]: ""
+		};
+		try {
+			await t(), n === this.configRevision && (this.actionMessages = {
+				...this.actionMessages,
+				[e]: $.requestSent
+			});
+		} catch {
+			n === this.configRevision && (this.actionMessages = {
+				...this.actionMessages,
+				[e]: $.actionFailed
+			});
+		} finally {
+			if (n === this.configRevision) {
+				let t = new Set(this.pending);
+				t.delete(e), this.pending = t;
+			}
+		}
+	}
+	controlMessage(e) {
+		let t = this.pending.has(e) ? $.requestPending : this.actionMessages[e] ?? "";
+		return t ? k`<p class="control-message" role="status" aria-live="polite">
+      ${t}
+    </p>` : j;
+	}
+	renderView(e) {
+		let t = this.config;
+		if (!t) return j;
+		if (!U(this.hass, t)) {
+			let e = V(this.hass, t.camera);
+			return k`<div class="placeholder" role="status">${V(this.hass, t.controls.power)?.state === "off" || e?.state === "off" ? $.poweredOff : H(e) ? !t.controls.power && !t.assume_always_on ? $.configurePower : $.waitingForPower : $.unavailable}</div>`;
+		}
+		return sn(e ? this.streamRevision : "preview", k`<ha-console-camera-player
+        .hass=${this.hass}
+        .entity=${t.camera}
+        .live=${e}
+      ></ha-console-camera-player>`);
+	}
+	cameraStatus() {
+		if (!this.config) return $.unavailable;
+		if (V(this.hass, this.config.controls.power)?.state === "off") return "Off";
+		let e = V(this.hass, this.config.camera);
+		return H(e) ? e.state.charAt(0).toUpperCase() + e.state.slice(1) : "Unavailable";
+	}
+	renderSwitch(e, t, n) {
+		if (!n.controls[e]) return j;
+		let r = V(t, n.controls[e]), i = G(r);
+		return k`<label class="control">
+        <span>${e === "power" ? $.power : $.motion}</span>
+        <input
+          type="checkbox"
+          role="switch"
+          .checked=${r?.state === "on"}
+          ?disabled=${!i || this.pending.has(e)}
+          @change=${(i) => {
+			let a = i.currentTarget, o = a.checked;
+			a.checked = r?.state === "on", this.runAction(e, () => e === "power" ? er(t, n, o) : tr(t, n, o));
+		}}
+        />
+        ${i ? j : k`<small>${$.controlUnavailable}</small>`} </label
+      >${this.controlMessage(e)}`;
+	}
+	renderControls() {
+		let e = this.config, t = this.hass;
+		if (!e || !t || !e.controls.power && !e.controls.night_mode && !e.controls.motion && !e.controls.sensitivity) return j;
+		let n = V(t, e.controls.night_mode), r = V(t, e.controls.sensitivity), i = K(r), a = un(r), o = i !== void 0 && a !== void 0, s = W(n), c = H(n) && s.includes(n.state);
+		return k`
+      <section class="controls" aria-label=${$.controls}>
+        <h3>${$.controls}</h3>
+        ${this.renderSwitch("power", t, e)}
+        ${this.renderSwitch("motion", t, e)}
+        ${e.controls.night_mode ? k` <label class="control">
+                  <span>${$.nightMode}</span>
+                  <select
+                    .value=${n?.state ?? ""}
+                    ?disabled=${!c || this.pending.has("night")}
+                    @change=${(r) => {
+			let i = r.currentTarget, a = i.value;
+			i.value = n?.state ?? "", this.runAction("night", () => rr(t, e, a));
+		}}
+                  >
+                    ${c ? j : k`<option value="">${$.controlUnavailable}</option>`}
+                    ${s.map((e) => k`<option value=${e} ?selected=${e === n?.state}>${e}</option>`)}
+                  </select>
+                </label>
+                ${this.controlMessage("night")}` : j}
+        ${e.controls.sensitivity ? k`<label class="control">
+                  <span>${$.sensitivity}</span>
+                  <input
+                    type="number"
+                    .value=${a === void 0 ? "" : String(a)}
+                    min=${i?.min ?? 0}
+                    max=${i?.max ?? 0}
+                    step=${i?.step ?? 1}
+                    ?disabled=${!o || this.pending.has("sensitivity")}
+                    @change=${(n) => {
+			let r = n.currentTarget, i = r.valueAsNumber;
+			r.value = a === void 0 ? "" : String(a), this.runAction("sensitivity", () => nr(t, e, i));
+		}}
+                  />
+                  ${o ? j : k`<small>${$.controlUnavailable}</small>`} </label
+                >${this.controlMessage("sensitivity")}` : j}
+      </section>
+    `;
+	}
+	renderPtz() {
+		if (!this.config?.ptz) return j;
+		let e = Q(this.hass, this.config);
+		return k`<section class="controls" aria-label=${$.movement}>
+      <h3>${$.movement}</h3>
+      <div class="ptz">
+        ${(this.config.ptz.adapter === "buttons" ? X : Y).map((t) => k`<button
+              ?disabled=${!e || !Z(this.hass, this.config, t) || this.ptz.busy}
+              @click=${() => void this.movePtz(t)}
+            >
+              ${$.directions[t]}
+            </button>`)}
+        <button ?disabled=${!this.ptz.busy} @click=${this.stopPtz}>
+          ${this.config.ptz.adapter === "buttons" ? "Stop repeating" : $.stop}
+        </button>
+      </div>
+    </section>`;
+	}
+	renderJoystick() {
+		if (!this.config?.ptz || !Q(this.hass, this.config)) return j;
+		let e = (e) => {
+			e.pointerId === this.joystickPointer && this.stopPtz();
+		};
+		return k`<div
+      class="joystick"
+      aria-hidden="true"
+      @pointerdown=${this.startJoystick}
+      @pointermove=${(e) => {
+			e.pointerId === this.joystickPointer && this.updateJoystick(e);
+		}}
+      @pointerup=${e}
+      @pointercancel=${e}
+      @lostpointercapture=${e}
+    >
+      <span
+        style=${`transform: translate(${this.joystickOffset.x}px, ${this.joystickOffset.y}px)`}
+      ></span>
+    </div>`;
+	}
+	render() {
+		let e = this.config;
+		if (!e) return k`<ha-card role="status"
+        >${this.configError || "Select a configured camera in the card editor."}</ha-card
+      >`;
+		let t = V(this.hass, e.camera)?.attributes.friendly_name, n = e.name ?? (typeof t == "string" ? t : e.camera), r = V(this.hass, e.controls.power);
+		return k`
+      <ha-card class="card">
+        <div class="preview" aria-hidden="true" inert>
+          ${this.opened ? j : this.renderView(!1)}
+        </div>
+        <div class="caption">
+          <strong>${n}</strong><span>${this.cameraStatus()}</span>
+        </div>
+        ${!this.opened && e.controls.power ? this.controlMessage("power") : j}
+        <button
+          class="open"
+          aria-label=${$.open + ": " + n}
+          @click=${this.openConsole}
+        ></button>
+        ${e.controls.power && !this.opened ? k`<button
+                class="preview-power"
+                role="switch"
+                aria-label=${$.power + ": " + n}
+                aria-checked=${String(r?.state === "on")}
+                ?disabled=${!this.hass || !G(r) || this.pending.has("power")}
+                @click=${() => {
+			let t = this.hass;
+			t && G(r) && this.runAction("power", () => er(t, e, r.state !== "on"));
+		}}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2v10m-5.7-7.7a9 9 0 1 0 11.4 0" />
+                </svg>
+              </button>` : j}
+      </ha-card>
+      <dialog
+        class=${/Android/i.test(navigator.userAgent) ? "android" : ""}
+        aria-labelledby="console-title"
+        @close=${this.onClose}
+      >
+        ${this.opened ? k` <ha-card
+                class="console-card"
+                @pointerdown=${this.scheduleHide}
+                @keydown=${this.scheduleHide}
+              >
+                <div class="view">${this.renderView(!0)}</div>
+                ${this.controlsVisible ? j : k`<button
+                        class="reveal"
+                        aria-label=${$.showControls}
+                        @click=${this.showControls}
+                      ></button>`}
+                <header ?hidden=${!this.controlsVisible}>
+                  <button class="close" autofocus @click=${this.closeConsole}>
+                    ${$.close}
+                  </button>
+                  <div class="heading">
+                    <h2 id="console-title">${n}</h2>
+                    <span>${this.cameraStatus()}</span>
+                  </div>
+                  ${U(this.hass, e) ? k`<button @click=${() => this.streamRevision++}>
+                          ${$.retry}
+                        </button>` : j}
+                  <button
+                    aria-expanded=${String(this.controlsVisible)}
+                    aria-controls="console-controls"
+                    @click=${this.hideControls}
+                  >
+                    ${$.hideControls}
+                  </button>
+                </header>
+                ${this.controlsVisible ? this.renderJoystick() : j}
+                <main
+                  id="console-controls"
+                  aria-label=${$.controls}
+                  ?hidden=${!this.controlsVisible}
+                  @scroll=${this.scheduleHide}
+                >
+                  ${this.renderControls()} ${this.renderPtz()}
+                  ${e.controls.entities?.length ? k`<ha-console-entity-controls
+                          .hass=${this.hass}
+                          .entities=${e.controls.entities}
+                        ></ha-console-entity-controls>` : j}
+                  ${this.renderMedia()}
+                  ${this.feedback ? k`<p class="feedback" role="status" aria-live="polite">${this.feedback}</p>` : j}
+                </main>
+              </ha-card>` : j}
+      </dialog>
+    `;
+	}
+	static {
+		this.styles = o`
+    :host {
+      display: block;
+      min-width: 0;
+      color: var(--primary-text-color, #222);
+    }
+    .card {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      background: var(--card-background-color, #fff);
+      border-radius: var(--ha-card-border-radius, 12px);
+    }
+    .preview {
+      pointer-events: none;
+    }
+    .caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 12px 16px;
+    }
+    .caption strong,
+    .heading h2 {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    .caption span,
+    .heading span {
+      color: var(--secondary-text-color, #666);
+      font-size: 0.85rem;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      color: var(--primary-text-color, #222);
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--divider-color, #aaa);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--primary-color, #03a9f4);
+      outline-offset: 2px;
+    }
+    .open {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: inherit;
+    }
+    .open:focus-visible {
+      outline-offset: -3px;
+    }
+    .preview-power {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 10px;
+      border-radius: 50%;
+      color: #fff;
+      background: #222c;
+      border-color: #ffffff60;
+    }
+    .preview-power[aria-checked="true"] {
+      background: var(--primary-color, #03a9f4);
+    }
+    .preview-power svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    dialog {
+      --console-safe-top: env(safe-area-inset-top, 0px);
+      --console-safe-right: env(safe-area-inset-right, 0px);
+      --console-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --console-safe-left: env(safe-area-inset-left, 0px);
+      --console-gap: clamp(8px, 2vmin, 24px);
+      position: fixed;
+      inset: var(--console-safe-top) var(--console-safe-right)
+        var(--console-safe-bottom) var(--console-safe-left);
+      box-sizing: border-box;
+      margin: auto;
+      width: calc(
+        100% - var(--console-safe-left) - var(--console-safe-right) - 2 *
+          var(--console-gap)
+      );
+      max-width: none;
+      height: calc(
+        100dvh - var(--console-safe-top) - var(--console-safe-bottom) - 2 *
+          var(--console-gap)
+      );
+      max-height: none;
+      border: 0;
+      border-radius: var(--ha-card-border-radius, 16px);
+      padding: 0;
+      overflow: hidden;
+      color: var(--primary-text-color, #222);
+      background: var(--card-background-color, #fff);
+      box-shadow: 0 12px 40px #0005;
+    }
+    dialog::backdrop {
+      background: #0008;
+    }
+    .console-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: 0;
+      border-radius: inherit;
+    }
+    .reveal {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .reveal:focus-visible {
+      outline-offset: -3px;
+    }
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      color: #fff;
+      background: linear-gradient(#000a, transparent);
+    }
+    header[hidden] {
+      display: none;
+    }
+    header button {
+      color: #fff;
+      background: #222c;
+      border-color: #ffffff60;
+    }
+    .heading {
+      flex: 1;
+      min-width: 0;
+    }
+    h2,
+    h3 {
+      margin: 0;
+    }
+    h2 {
+      font-size: 1.25rem;
+    }
+    .heading span {
+      color: #fffd;
+    }
+    main {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.5rem;
+      max-height: 55%;
+      overflow: auto;
+      padding: 0.75rem;
+      box-sizing: border-box;
+      background: linear-gradient(transparent, #0006);
+    }
+    main[hidden] {
+      display: none;
+    }
+    main ha-console-entity-controls {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+    .view {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: #000;
+    }
+    .view ha-console-camera-player {
+      height: 100%;
+    }
+    .placeholder {
+      display: grid;
+      place-items: center;
+      min-height: 120px;
+      padding: 1rem;
+      color: var(--secondary-text-color, #666);
+      background: var(--secondary-background-color, #eee);
+    }
+    .view .placeholder {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+    }
+    .controls {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #ffffff40;
+      border-radius: 12px;
+      color: #fff;
+      background: #222c;
+    }
+    .controls:not(.media) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1rem;
+    }
+    .controls h3 {
+      font-size: 0.95rem;
+    }
+    .controls .control {
+      flex: 1 1 130px;
+      margin: 0;
+    }
+    .controls button,
+    .controls select,
+    .controls input[type="number"] {
+      color: #fff;
+      background: #222c;
+      border-color: #ffffff60;
+    }
+    .controls .control-message {
+      flex-basis: 100%;
+      order: 1;
+    }
+    .ptz {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .joystick {
+      position: absolute;
+      z-index: 2;
+      left: 1rem;
+      top: 42%;
+      transform: translateY(-50%);
+      display: grid;
+      place-items: center;
+      width: clamp(76px, 16vmin, 112px);
+      aspect-ratio: 1;
+      border: 1px solid #ffffff80;
+      border-radius: 50%;
+      background: #1118;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .joystick span {
+      width: 34%;
+      aspect-ratio: 1;
+      border: 1px solid #fffa;
+      border-radius: 50%;
+      background: #fffc;
+      pointer-events: none;
+    }
+    .media button {
+      margin-top: 0.75rem;
+    }
+    .media p {
+      overflow-wrap: anywhere;
+    }
+    .control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 44px;
+      margin-top: 0.5rem;
+    }
+    select {
+      max-width: 55%;
+      padding: 0.5rem;
+      color: inherit;
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--divider-color, #aaa);
+      border-radius: 6px;
+    }
+    input[type="number"] {
+      width: 7rem;
+      max-width: 40%;
+      padding: 0.5rem;
+      color: inherit;
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--divider-color, #aaa);
+      border-radius: 6px;
+    }
+    input[role="switch"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary-color, #03a9f4);
+    }
+    .feedback:empty,
+    .control-message:empty {
+      display: none;
+    }
+    .feedback,
+    .control-message {
+      color: var(--secondary-text-color, #666);
+    }
+    .control-message {
+      margin: 0.25rem 0;
+      font-size: 0.85rem;
+    }
+    @media (max-width: 520px) {
+      header {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0.6rem;
+        gap: 0.5rem;
+      }
+      header .heading {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+      header button {
+        min-width: 0;
+        padding: 0.5rem;
+        font-size: 0.85rem;
+      }
+      main {
+        padding: 0.6rem;
+      }
+      button {
+        min-height: 44px;
+      }
+    }
+    @media (orientation: landscape) {
+      dialog.android {
+        --console-safe-top: max(env(safe-area-inset-top, 0px), 24px);
+        --console-safe-right: max(env(safe-area-inset-right, 0px), 48px);
+        --console-safe-bottom: env(safe-area-inset-bottom, 0px);
+        --console-safe-left: max(env(safe-area-inset-left, 0px), 48px);
+      }
+    }
+  `;
+	}
+};
+customElements.get("ha-camera-console") || customElements.define("ha-camera-console", ti), typeof window < "u" && (window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "ha-camera-console") || window.customCards.push({
+	type: "ha-camera-console",
+	name: "Camera Console",
+	description: "Open a camera console from your dashboard."
+}));

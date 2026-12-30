@@ -1,0 +1,5 @@
+{
+  "name": "Home Assistant Camera Console",
+  "render_readme": true,
+  "homeassistant": "2026.12.3"
+}

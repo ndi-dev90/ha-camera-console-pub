@@ -1,0 +1,20 @@
+{
+  "files": [
+    ".gitignore",
+    "LICENSE",
+    "SECURITY.md",
+    "custom_components/ha_camera_console/__init__.py",
+    "custom_components/ha_camera_console/config_flow.py",
+    "custom_components/ha_camera_console/const.py",
+    "custom_components/ha_camera_console/manifest.json",
+    "custom_components/ha_camera_console/pairing.py",
+    "custom_components/ha_camera_console/strings.json",
+    "custom_components/ha_camera_console/translations/en.json",
+    "custom_components/ha_camera_console/www/ha-camera-console.js",
+    "docs/architecture/privacy.md",
+    "docs/configuration.md",
+    "docs/installation.md",
+    "docs/troubleshooting.md",
+    "hacs.json"
+  ]
+}

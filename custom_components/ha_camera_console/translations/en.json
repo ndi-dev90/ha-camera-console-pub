@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "cameras": {
+        "title": "Select cameras",
+        "description": "Choose the existing cameras Camera Console may use. You can change this selection later.",
+        "data": { "cameras": "Cameras" }
+      },
+      "device": {
+        "title": "Select the control device",
+        "description": "Choose the HA device that supplies controls for {camera}. Xiaomi controls may be registered separately from the camera. A unique name match is suggested when available. Leave empty to use the camera device.",
+        "data": { "device": "Control device" }
+      },
+      "controls": {
+        "title": "Pair camera controls",
+        "description": "Review controls for {camera}. Settings and diagnostics from the selected device are suggested. Buttons and stream actions require manual selection. Other possible matches are {suggestions}. Select the power switch separately.",
+        "data": {
+          "entities": "Additional controls",
+          "power": "Camera power switch",
+          "always_on": "Camera is always on",
+          "onvif_ptz": "Enable ONVIF movement if supported",
+          "button_ptz": "Enable movement using paired buttons",
+          "ptz_left": "Pan left button",
+          "ptz_right": "Pan right button",
+          "ptz_up": "Tilt up button",
+          "ptz_down": "Tilt down button",
+          "snapshot": "Enable private snapshots",
+          "recording": "Enable private recording"
+        }
+      }
+    },
+    "error": {
+      "invalid_camera": "Select an existing camera.",
+      "invalid_control": "Select existing supported controls.",
+      "invalid_power": "Select a switch for camera power.",
+      "invalid_ptz": "Choose one movement adapter and four distinct directional buttons for button movement."
+    },
+    "abort": {
+      "already_configured": "Camera Console is already configured.",
+      "reconfigure_successful": "Camera Console was reconfigured."
+    }
+  }
+}
