@@ -8,9 +8,10 @@ from homeassistant.components import frontend, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.loader import async_get_integration
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 
-from .const import CAMERAS, DOMAIN, FRONTEND_URL, SIGNAL_UPDATED
+from .const import CAMERAS, DOMAIN, FRONTEND_PATH, FRONTEND_URL_KEY, SIGNAL_UPDATED
 from .media import prepare_media_path
 from .movement import supports_onvif_movement
 
@@ -108,15 +109,21 @@ async def websocket_prepare_media(hass, connection, msg):
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Make the selected cameras available and load the card module."""
+    integration = await async_get_integration(hass, DOMAIN)
+    version = integration.manifest["version"]
+    url = f"{FRONTEND_PATH}?v={version}"
     hass.data[DOMAIN][CAMERAS] = dict(entry.data[CAMERAS])
-    frontend.add_extra_js_url(hass, FRONTEND_URL)
+    hass.data[DOMAIN][FRONTEND_URL_KEY] = url
+    frontend.add_extra_js_url(hass, url)
     async_dispatcher_send(hass, SIGNAL_UPDATED)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Remove only our runtime state and frontend registration."""
-    frontend.remove_extra_js_url(hass, FRONTEND_URL)
+    url = hass.data[DOMAIN].pop(FRONTEND_URL_KEY, None)
+    if url is not None:
+        frontend.remove_extra_js_url(hass, url)
     hass.data[DOMAIN].pop(CAMERAS, None)
     async_dispatcher_send(hass, SIGNAL_UPDATED)
     return True
