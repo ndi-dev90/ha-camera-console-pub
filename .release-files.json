@@ -10,6 +10,7 @@
     "custom_components/ha_camera_console/config_flow.py",
     "custom_components/ha_camera_console/const.py",
     "custom_components/ha_camera_console/dashboard.py",
+    "custom_components/ha_camera_console/frigate.py",
     "custom_components/ha_camera_console/manifest.json",
     "custom_components/ha_camera_console/media.py",
     "custom_components/ha_camera_console/movement.py",

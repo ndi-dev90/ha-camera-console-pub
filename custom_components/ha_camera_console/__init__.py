@@ -42,6 +42,8 @@ def websocket_config(hass, connection, msg):
     for camera, config in cameras.items():
         if not permissions.check_entity(camera, "read"):
             continue
+        if config.get("video_source") and not permissions.check_entity(config["video_source"], "read"):
+            continue
         controls = config.get("controls", {})
         visible_controls = {
             key: value for key, value in controls.items()

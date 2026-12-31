@@ -608,6 +608,7 @@ function un(e) {
 	for (let t of Object.keys(e)) if (![
 		"type",
 		"camera",
+		"video_source",
 		"name",
 		"controls",
 		"assume_always_on",
@@ -652,6 +653,7 @@ function un(e) {
 	if (new Set(n).size !== n.length) throw Error("Power, motion and tracking must use different switches.");
 	return {
 		camera: B(e.camera, "camera", "camera"),
+		video_source: e.video_source === void 0 ? void 0 : B(e.video_source, "camera", "video_source"),
 		name: e.name,
 		assume_always_on: e.assume_always_on === !0,
 		ptz: e.ptz,
@@ -681,9 +683,21 @@ function V(e, t) {
 function H(e) {
 	return !!e && e.state !== "unavailable" && e.state !== "unknown";
 }
-function U(e, t) {
+function dn(e, t) {
 	let n = V(e, t.camera);
-	return !H(n) || n.state === "off" ? !1 : t.controls.power ? V(e, t.controls.power)?.state === "on" : t.assume_always_on;
+	if (n?.state === "off" || !H(n) && !t.video_source) return !1;
+	let r = V(e, U(t));
+	return !H(r) || r.state === "off" ? !1 : er(e, t);
+}
+function er(e, t) {
+	return t.controls.power ? V(e, t.controls.power)?.state === "on" : t.assume_always_on;
+}
+function tr(e, t) {
+	let n = V(e, t.camera);
+	return H(n) && n.state !== "off" && er(e, t);
+}
+function U(e) {
+	return e.video_source ?? e.camera;
 }
 function W(e) {
 	let t = e?.attributes.options;
@@ -701,39 +715,39 @@ function K(e) {
 		step: r
 	};
 }
-function dn(e, t) {
+function nr(e, t) {
 	if (!Number.isFinite(e) || e < t.min || e > t.max) return !1;
 	let n = (e - t.min) / t.step;
 	return Math.abs(n - Math.round(n)) < 1e-7;
 }
-function er(e) {
+function rr(e) {
 	if (!H(e) || !e.state.trim()) return;
 	let t = Number(e.state), n = K(e);
-	return n && dn(t, n) ? t : void 0;
+	return n && nr(t, n) ? t : void 0;
 }
 async function q(e, t, n) {
 	let r = V(e, t);
 	if (typeof n != "boolean" || !t || !/^switch\.[a-z0-9_]+$/.test(t) || !G(r)) throw Error("Switch control is unavailable.");
 	await e.callService("switch", n ? "turn_on" : "turn_off", { entity_id: t });
 }
-async function tr(e, t, n) {
+async function ir(e, t, n) {
 	await q(e, t.controls.power, n);
 }
-async function nr(e, t, n) {
+async function ar(e, t, n) {
 	await q(e, t.controls.motion, n);
 }
-async function rr(e, t, n) {
+async function or(e, t, n) {
 	await q(e, t.controls.motion_tracking, n);
 }
-async function ir(e, t, n) {
+async function sr(e, t, n) {
 	let r = t.controls.sensitivity, i = V(e, r), a = K(i);
-	if (!r || !/^number\.[a-z0-9_]+$/.test(r) || er(i) === void 0 || !a || !dn(n, a)) throw Error("Sensitivity value is unavailable.");
+	if (!r || !/^number\.[a-z0-9_]+$/.test(r) || rr(i) === void 0 || !a || !nr(n, a)) throw Error("Sensitivity value is unavailable.");
 	await e.callService("number", "set_value", {
 		entity_id: r,
 		value: n
 	});
 }
-async function ar(e, t, n) {
+async function cr(e, t, n) {
 	let r = t.controls.night_mode, i = V(e, r);
 	if (!r || !/^select\.[a-z0-9_]+$/.test(r) || !H(i) || !W(i).includes(i.state) || !W(i).includes(n)) throw Error("Night mode option is unavailable.");
 	await e.callService("select", "select_option", {
@@ -742,7 +756,7 @@ async function ar(e, t, n) {
 	});
 }
 // src/ha/console-config.ts
-async function or(e) {
+async function lr(e) {
 	if (!e.callWS) throw Error("Camera Console integration unavailable.");
 	let t = await e.callWS({ type: "ha_camera_console/config" });
 	if (!t || typeof t != "object" || Array.isArray(t)) throw Error("Invalid Camera Console configuration.");
@@ -754,7 +768,7 @@ async function or(e) {
 	}
 	return n;
 }
-function sr(e, t) {
+function ur(e, t) {
 	return e.connection?.subscribeMessage(t, { type: "ha_camera_console/subscribe" });
 }
 // src/ha/media.ts
@@ -764,12 +778,12 @@ var J = [
 	60
 ];
 function Y(e, t, n) {
-	if (!t.media?.[n] || !U(e, t)) return !1;
+	if (!t.media?.[n] || !tr(e, t)) return !1;
 	if (n === "snapshot") return !0;
 	let r = V(e, t.camera)?.attributes.supported_features;
 	return typeof r == "number" && Number.isInteger(r) && !!(r & 2);
 }
-var cr = class {
+var dr = class {
 	constructor() {
 		this.active = /* @__PURE__ */ new Map();
 	}
@@ -809,30 +823,30 @@ var cr = class {
 	}
 },
 // src/ha/ptz.ts
-lr = [
+ei = [
 	"left",
 	"right",
 	"up",
 	"down",
 	"zoom_in",
 	"zoom_out"
-], ur = [
+], ti = [
 	"left",
 	"right",
 	"up",
 	"down"
 ];
-function dr(e, t, n) {
-	if (!U(e, t) || !t.ptz) return !1;
+function ni(e, t, n) {
+	if (!tr(e, t) || !t.ptz) return !1;
 	if (t.ptz.adapter === "onvif") return !0;
-	if (!ur.includes(n)) return !1;
+	if (!ti.includes(n)) return !1;
 	let r = e?.states[t.ptz.buttons[n]];
 	return !!r && r.state !== "unavailable";
 }
 function X(e, t) {
-	return lr.some((n) => dr(e, t, n));
+	return ei.some((n) => ni(e, t, n));
 }
-var ei = class {
+var ri = class {
 	constructor() {
 		this.active = !1, this.cancelled = !1;
 	}
@@ -870,6 +884,7 @@ Z = {
 	showControls: "Show controls",
 	hideControls: "Hide controls",
 	unavailable: "Camera unavailable",
+	previewLoading: "Loading camera preview…",
 	poweredOff: "Camera is powered off",
 	waitingForPower: "Power state unavailable",
 	configurePower: "Configure a power switch or confirm the camera is always on.",
@@ -931,11 +946,11 @@ Q = class extends an {
 };
 Q.directiveName = "unsafeHTML", Q.resultType = 1;
 // node_modules/lit-html/directives/unsafe-svg.js
-var ti = class extends Q {};
-ti.directiveName = "unsafeSVG", ti.resultType = 2;
-var ni = rn(ti),
+var ii = class extends Q {};
+ii.directiveName = "unsafeSVG", ii.resultType = 2;
+var ai = rn(ii),
 // src/icons.ts
-ri = {
+oi = {
 	"locate-outline": "<svg viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3\"/></g></svg>",
 	"close-outline": "<svg    viewBox=\"0 0 512 512\"><line x1=\"368\" y1=\"368\" x2=\"144\" y2=\"144\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/><line x1=\"368\" y1=\"144\" x2=\"144\" y2=\"368\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
 	"refresh-outline": "<svg    viewBox=\"0 0 512 512\"><path d=\"M320,146s24.36-12-64-12A160,160,0,1,0,416,294\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px\"/><polyline points=\"256 58 336 138 256 218\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px\"/></svg>",
@@ -964,10 +979,10 @@ ri = {
 	"cctv-off": "<svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M20.84 22.73L18.11 20H17C15.9 20 15 19.1 15 18V16.89L12.66 14.55L11.81 15.04C10.86 15.59 9.63 15.26 9.08 14.31L7.58 11.71C7.18 11 7.25 10.18 7.68 9.57L1.11 3L2.39 1.73L22.11 21.46L20.84 22.73M18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L10.77 7.57L17.86 14.66C18.26 14.22 18.5 13.64 18.5 13M2 12.62L5.5 18.68L8.03 15.5L6.03 12.03L2 12.62Z\"/></svg>"
 };
 function $(e) {
-	return ni(ri[e].replace("<svg ", "<svg fill=\"currentColor\" "));
+	return ai(oi[e].replace("<svg ", "<svg fill=\"currentColor\" "));
 }
 // src/ha/camera-player.ts
-var ii = class extends R {
+var si = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1012,8 +1027,22 @@ var ii = class extends R {
       transform: translate(-50%, -50%);
     }
     .message {
-      padding: 1rem;
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 0.4rem;
+      background: #000;
       color: var(--secondary-text-color);
+    }
+    .message svg {
+      width: 40px;
+      height: 40px;
+      opacity: 0.75;
+    }
+    .message button {
+      pointer-events: auto;
     }
   `;
 	}
@@ -1053,7 +1082,7 @@ var ii = class extends R {
 			}), n.addEventListener("camera-stream-status-changed", (e) => {
 				this.captureStream(e);
 				let t = e.detail;
-				this.audioState(t?.hasAudio === !0, this.twoWay && t?.type === "web_rtc");
+				t?.disconnected || t?.unavailable ? this.failed = !0 : t?.type && (this.failed = !1), this.audioState(t?.hasAudio === !0, this.twoWay && t?.type === "web_rtc");
 			}), n.addEventListener("microphone-changed", (e) => {
 				this.microphoneState = e.detail?.state ?? "off", this.audioState(void 0, void 0, e.detail?.state);
 			})), n.hass = this.hass, this.card = n, this.renderRoot.querySelector(".player")?.append(n);
@@ -1103,15 +1132,118 @@ var ii = class extends R {
 		return k`
       <div class="player"></div>
       ${this.failed ? k`<div class="message" role="status">
-              Camera player could not be loaded.
+              ${$("cctv-off")}
+              <span>${Z.unavailable}</span>
               <button @click=${this.retry}>Retry</button>
             </div>` : j}
     `;
 	}
 };
-customElements.get("ha-console-camera-player") || customElements.define("ha-console-camera-player", ii);
+customElements.get("ha-console-camera-player") || customElements.define("ha-console-camera-player", si);
+// src/ha/camera-preview.ts
+var ci = class extends R {
+	static {
+		this.properties = {
+			hass: { attribute: !1 },
+			entity: { type: String },
+			image: { state: !0 },
+			failed: { state: !0 }
+		};
+	}
+	constructor() {
+		super(), this.generation = 0, this.inView = !1, this.onVisibility = () => this.updateVisibility(), this.entity = "", this.image = "", this.failed = !1;
+	}
+	updated(e) {
+		(e.has("entity") || e.has("hass") && !e.get("hass") && this.hass) && this.restart();
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.observer = new IntersectionObserver(([e]) => {
+			this.inView = e.isIntersecting, this.updateVisibility();
+		}), this.observer.observe(this), document.addEventListener("visibilitychange", this.onVisibility);
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.observer?.disconnect(), document.removeEventListener("visibilitychange", this.onVisibility), this.inView = !1, this.clear();
+	}
+	updateVisibility() {
+		this.inView && !document.hidden ? !this.request && !this.timer && this.restart() : this.clear();
+	}
+	clear() {
+		this.generation++, this.request?.abort(), this.request = void 0, clearTimeout(this.timer), this.timer = void 0, this.image && URL.revokeObjectURL(this.image), this.image = "";
+	}
+	restart() {
+		this.clear(), this.failed = !1, this.isConnected && this.inView && !document.hidden && this.entity && this.hass && this.refresh(this.generation);
+	}
+	async refresh(e) {
+		let t = new AbortController();
+		this.request = t;
+		let n = setTimeout(() => t.abort(), 12e3);
+		try {
+			if (!this.hass?.fetchWithAuth) throw Error("HA snapshot API unavailable");
+			let n = await this.hass.fetchWithAuth(`/api/camera_proxy/${this.entity}?t=${Date.now()}`, {
+				signal: t.signal,
+				cache: "no-store"
+			});
+			if (!n.ok) throw Error("Camera snapshot unavailable");
+			let r = await n.blob();
+			if (!r.type.startsWith("image/")) throw Error("Invalid camera snapshot");
+			if (e !== this.generation) return;
+			let i = this.image;
+			this.image = URL.createObjectURL(r), this.failed = !1, i && URL.revokeObjectURL(i);
+		} catch {
+			if (e !== this.generation) return;
+			this.image && URL.revokeObjectURL(this.image), this.image = "", this.failed = !0;
+		} finally {
+			clearTimeout(n), e === this.generation && (this.request = void 0, this.timer = setTimeout(() => {
+				this.timer = void 0, this.refresh(e);
+			}, 15e3));
+		}
+	}
+	static {
+		this.styles = o`
+    :host {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .placeholder {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 0.4rem;
+      width: 100%;
+      height: 100%;
+      color: var(--secondary-text-color, #666);
+      background: var(--secondary-background-color, #eee);
+    }
+    svg {
+      width: 40px;
+      height: 40px;
+      opacity: 0.75;
+    }
+  `;
+	}
+	render() {
+		return this.image ? k`<img
+          src=${this.image}
+          alt=""
+          @error=${(e) => {
+			e.currentTarget.src === this.image && (URL.revokeObjectURL(this.image), this.image = "", this.failed = !0);
+		}}
+        />` : k`<div class="placeholder" role="status">
+          ${$("cctv-off")}
+          <span>${this.failed ? Z.unavailable : Z.previewLoading}</span>
+        </div>`;
+	}
+};
+customElements.get("ha-console-camera-preview") || customElements.define("ha-console-camera-preview", ci);
 // src/ha/entity-controls.ts
-var ai = class extends R {
+var li = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1282,9 +1414,9 @@ var ai = class extends R {
               <button @click=${this.mountCard}>Retry</button>` : j}`;
 	}
 };
-customElements.get("ha-console-entity-controls") || customElements.define("ha-console-entity-controls", ai);
+customElements.get("ha-console-entity-controls") || customElements.define("ha-console-entity-controls", li);
 // src/camera-console-editor.ts
-var oi = class extends R {
+var ui = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1318,7 +1450,7 @@ var oi = class extends R {
 	watch() {
 		if (!this.hass || this.unsubscribe) return;
 		let e = ++this.subscriptionGeneration;
-		sr(this.hass, () => void this.load())?.then((t) => {
+		ur(this.hass, () => void this.load())?.then((t) => {
 			e !== this.subscriptionGeneration || !this.isConnected ? t() : this.unsubscribe = t;
 		}).catch(() => {});
 	}
@@ -1326,7 +1458,7 @@ var oi = class extends R {
 		let e = ++this.generation;
 		try {
 			if (!this.hass) throw Error("No Home Assistant session.");
-			let t = await or(this.hass);
+			let t = await lr(this.hass);
 			if (e !== this.generation || !this.isConnected) return;
 			this.cameras = Object.keys(t).sort(), this.status = "ready";
 		} catch {
@@ -1401,9 +1533,9 @@ var oi = class extends R {
   `;
 	}
 };
-customElements.get("ha-camera-console-editor") || customElements.define("ha-camera-console-editor", oi);
+customElements.get("ha-camera-console-editor") || customElements.define("ha-camera-console-editor", ui);
 // src/camera-console.ts
-var si = 8e3, ci = class extends R {
+var di = 8e3, ea = class extends R {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -1439,7 +1571,7 @@ var si = 8e3, ci = class extends R {
 		let e = this.hass;
 		if (!e || this.unsubscribe) return;
 		let t = ++this.subscriptionGeneration;
-		sr(e, () => void this.loadConfig())?.then((e) => {
+		ur(e, () => void this.loadConfig())?.then((e) => {
 			t !== this.subscriptionGeneration || !this.isConnected ? e() : this.unsubscribe = e;
 		}).catch(() => {});
 	}
@@ -1447,7 +1579,7 @@ var si = 8e3, ci = class extends R {
 		let e = ++this.loadGeneration, t = this.hass, n = this.requestedCamera;
 		if (!t || !n) return !1;
 		try {
-			let r = await or(t);
+			let r = await lr(t);
 			if (e !== this.loadGeneration || !this.isConnected) return !1;
 			let i = r[n], a = i && this.cardName ? {
 				...i,
@@ -1467,11 +1599,11 @@ var si = 8e3, ci = class extends R {
 		});
 	}
 	async movePtz(e) {
-		if (!this.config || !this.hass || !this.opened || !dr(this.hass, this.config, e) || this.ptz.busy) return !1;
+		if (!this.config || !this.hass || !this.opened || !ni(this.hass, this.config, e) || this.ptz.busy) return !1;
 		let t = this.ptz.move(this.config.ptz?.adapter === "buttons" ? function(e, t) {
 			return {
 				move(n) {
-					if (!ur.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Unsupported direction."));
+					if (!ti.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Unsupported direction."));
 					let r = t[n];
 					return !/^button\.[a-z0-9_]+$/.test(r) || !e.states[r] || e.states[r]?.state === "unavailable" ? Promise.reject(/* @__PURE__ */ Error("Movement button unavailable.")) : e.callService("button", "press", { entity_id: r });
 				},
@@ -1483,7 +1615,7 @@ var si = 8e3, ci = class extends R {
 			if (!/^camera\.[a-z0-9_]+$/.test(t)) throw Error("Invalid camera.");
 			return {
 				move(n) {
-					if (!lr.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Invalid direction."));
+					if (!ei.includes(n)) return Promise.reject(/* @__PURE__ */ Error("Invalid direction."));
 					let r = n === "left" || n === "right" ? "pan" : n === "up" || n === "down" ? "tilt" : "zoom", i = n === "zoom_in" ? "ZOOM_IN" : n === "zoom_out" ? "ZOOM_OUT" : n.toUpperCase(), a = r === "zoom";
 					return e.callService("onvif", "ptz", {
 						entity_id: t,
@@ -1512,7 +1644,7 @@ var si = 8e3, ci = class extends R {
 		}
 	}
 	constructor() {
-		super(), this.media = new cr(), this.configRevision = 0, this.loadGeneration = 0, this.subscriptionGeneration = 0, this.joystickRun = 0, this.ptz = new ei(), this.onVisibility = () => {
+		super(), this.media = new dr(), this.configRevision = 0, this.loadGeneration = 0, this.subscriptionGeneration = 0, this.joystickRun = 0, this.ptz = new ri(), this.onVisibility = () => {
 			document.hidden && (this.stopPtz(), this.stopTalking(), this.hideTooltip());
 		}, this.onWindowBlur = () => {
 			this.stopTalking(), this.hideTooltip();
@@ -1613,7 +1745,7 @@ var si = 8e3, ci = class extends R {
 	scheduleHide() {
 		this.clearHideTimer(), !this.opened || !this.controlsVisible || this.talkPointer !== void 0 || this.talkKey || this.config && this.media.recording(this.config.camera) || (this.hideTimer = setTimeout(() => {
 			this.joystickPointer !== void 0 || this.renderRoot.querySelector("header :focus-visible, main :focus-visible, .joystick :focus-visible") ? this.scheduleHide() : this.hideControls();
-		}, si));
+		}, di));
 	}
 	hideControls(e) {
 		this.clearHideTimer(), this.stopPtz(), this.stopTalking(), this.hideTooltip(), this.controlsVisible = !1, e?.detail === 0 && this.updateComplete.then(() => this.renderRoot.querySelector(".reveal")?.focus());
@@ -1683,28 +1815,31 @@ var si = 8e3, ci = class extends R {
 	renderView(e) {
 		let t = this.config;
 		if (!t) return j;
-		if (!U(this.hass, t)) {
-			let e = V(this.hass, t.camera), n = V(this.hass, t.controls.power)?.state === "off" || e?.state === "off" ? Z.poweredOff : H(e) ? !t.controls.power && !t.assume_always_on ? Z.configurePower : Z.waitingForPower : Z.unavailable;
+		if (!dn(this.hass, t)) {
+			let e = V(this.hass, U(t)), n = V(this.hass, t.camera), r = V(this.hass, t.controls.power)?.state === "off" || n?.state === "off" || e?.state === "off" ? Z.poweredOff : H(e) ? !t.controls.power && !t.assume_always_on ? Z.configurePower : Z.waitingForPower : Z.unavailable;
 			return k`<div class="placeholder" role="status">
-        ${n === Z.poweredOff ? $("cctv-off") : $("cctv")}
-        <span>${n}</span>
+        ${$("cctv-off")}
+        <span>${r}</span>
       </div>`;
 		}
-		return ln(e ? this.streamRevision : "preview", k`<ha-console-camera-player
+		return e ? ln(e ? this.streamRevision : "preview", k`<ha-console-camera-player
         .hass=${this.hass}
-        .entity=${t.camera}
+        .entity=${U(t)}
         .live=${e}
-        @console-audio-state=${(t) => {
+        @console-audio-state=${(n) => {
 			if (!e) return;
-			let n = t.detail;
-			n.hasAudio !== void 0 && (this.hasAudio = n.hasAudio), n.twoWay !== void 0 && (this.twoWay = n.twoWay), n.microphone !== void 0 && (this.microphone = n.microphone);
+			let r = n.detail;
+			r.hasAudio !== void 0 && (this.hasAudio = r.hasAudio), r.twoWay !== void 0 && (this.twoWay = !t.video_source && r.twoWay), r.microphone !== void 0 && (this.microphone = r.microphone);
 		}}
-      ></ha-console-camera-player>`);
+      ></ha-console-camera-player>`) : k`<ha-console-camera-preview
+        .hass=${this.hass}
+        .entity=${U(t)}
+      ></ha-console-camera-preview>`;
 	}
 	cameraStatus() {
 		if (!this.config) return Z.unavailable;
-		if (V(this.hass, this.config.controls.power)?.state === "off") return "Off";
-		let e = V(this.hass, this.config.camera);
+		if (V(this.hass, this.config.controls.power)?.state === "off" || V(this.hass, this.config.camera)?.state === "off") return "Off";
+		let e = V(this.hass, U(this.config));
 		return H(e) ? e.state.charAt(0).toUpperCase() + e.state.slice(1) : "Unavailable";
 	}
 	iconButton(e, t, n, r = !1, i, a) {
@@ -1778,7 +1913,7 @@ var si = 8e3, ci = class extends R {
 		if (!n.controls[e]) return j;
 		let r = V(t, n.controls[e]), i = G(r), a = e === "power" ? Z.power : e === "motion" ? Z.motion : Z.motionTracking;
 		return this.iconButton(a, e === "power" ? "power-outline" : e === "motion" ? "eye-outline" : "locate-outline", () => {
-			i && this.runAction(e, () => e === "power" ? tr(t, n, r.state !== "on") : e === "motion" ? nr(t, n, r.state !== "on") : rr(t, n, r.state !== "on"));
+			i && this.runAction(e, () => e === "power" ? ir(t, n, r.state !== "on") : e === "motion" ? ar(t, n, r.state !== "on") : or(t, n, r.state !== "on"));
 		}, !i || this.pending.has(e), r?.state === "on", "switch");
 	}
 	renderSelect(e, t, n) {
@@ -1793,7 +1928,7 @@ var si = 8e3, ci = class extends R {
 		};
 		return e === "night_mode" && a.length >= 2 && a.every((e) => c[e.toLowerCase()]) ? k`<div class="toolbar" role="group" aria-label=${s}>
         ${a.map((e) => this.iconButton(`${s}: ${e}`, c[e.toLowerCase()], () => {
-			o && e !== i?.state && this.runAction("night", () => ar(t, n, e));
+			o && e !== i?.state && this.runAction("night", () => cr(t, n, e));
 		}, !o || this.pending.has("night"), e === i?.state))}
       </div>` : k`<label class="select-control" title=${s}>
       ${$(e === "resolution" ? "options-outline" : "moon-outline")}
@@ -1803,7 +1938,7 @@ var si = 8e3, ci = class extends R {
         ?disabled=${!o || this.media.recording(n.camera) || e === "night_mode" && this.pending.has("night")}
         @change=${(s) => {
 			let c = s.currentTarget, l = c.value;
-			c.value = i?.state ?? "", a.includes(l) && (e === "night_mode" ? this.runAction("night", () => ar(t, n, l)) : o && t.callService("select", "select_option", {
+			c.value = i?.state ?? "", a.includes(l) && (e === "night_mode" ? this.runAction("night", () => cr(t, n, l)) : o && t.callService("select", "select_option", {
 				entity_id: r,
 				option: l
 			}).catch(() => {
@@ -1819,7 +1954,7 @@ var si = 8e3, ci = class extends R {
 	renderControls() {
 		let e = this.config, t = this.hass;
 		if (!e || !t) return j;
-		let n = V(t, e.controls.sensitivity), r = K(n), i = er(n);
+		let n = V(t, e.controls.sensitivity), r = K(n), i = rr(n);
 		return !e.controls.motion && !e.controls.motion_tracking && !e.controls.night_mode && !e.controls.resolution && !e.controls.sensitivity ? j : k`<section class="controls toolbar" aria-label=${Z.controls}>
       ${this.renderSwitch("motion", t, e)}
       ${this.renderSwitch("motion_tracking", t, e)}
@@ -1837,7 +1972,7 @@ var si = 8e3, ci = class extends R {
                 ?disabled=${!r || i === void 0 || this.pending.has("sensitivity") || this.media.recording(e.camera)}
                 @change=${(n) => {
 			let r = n.currentTarget, a = r.valueAsNumber;
-			r.value = i === void 0 ? "" : String(i), this.runAction("sensitivity", () => ir(t, e, a));
+			r.value = i === void 0 ? "" : String(i), this.runAction("sensitivity", () => sr(t, e, a));
 		}}
               />
             </label>` : j}
@@ -1915,7 +2050,7 @@ var si = 8e3, ci = class extends R {
                 ?disabled=${i || !this.hass || !G(r) || this.pending.has("power")}
                 @click=${() => {
 			let t = this.hass;
-			t && G(r) && this.runAction("power", () => tr(t, e, r.state !== "on"));
+			t && G(r) && this.runAction("power", () => ir(t, e, r.state !== "on"));
 		}}
               >
                 ${$("power-outline")}
@@ -1952,7 +2087,7 @@ var si = 8e3, ci = class extends R {
                     <span>${this.cameraStatus()}</span>
                   </div>
                   ${i ? this.renderRecordingBadge() : j}
-                  ${U(this.hass, e) ? this.iconButton(Z.retry, "refresh-outline", () => {
+                  ${dn(this.hass, e) ? this.iconButton(Z.retry, "refresh-outline", () => {
 			this.hasAudio = !1, this.twoWay = !1, this.muted = !0, this.microphone = "off", this.streamRevision++;
 		}) : j}
                   ${this.hasAudio ? this.iconButton(this.muted ? Z.unmute : Z.mute, this.muted ? "volume-mute-outline" : "volume-high-outline", () => this.toggleMute(), !1, !this.muted) : j}
@@ -2026,6 +2161,9 @@ var si = 8e3, ci = class extends R {
       background: var(--secondary-background-color, #222);
     }
     .preview ha-console-camera-player {
+      height: 100%;
+    }
+    .preview ha-console-camera-preview {
       height: 100%;
     }
     .preview .placeholder {
@@ -2488,7 +2626,7 @@ var si = 8e3, ci = class extends R {
   `;
 	}
 };
-customElements.get("ha-camera-console") || customElements.define("ha-camera-console", ci), typeof window < "u" && (window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "ha-camera-console") || window.customCards.push({
+customElements.get("ha-camera-console") || customElements.define("ha-camera-console", ea), typeof window < "u" && (window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "ha-camera-console") || window.customCards.push({
 	type: "ha-camera-console",
 	name: "Camera Console",
 	description: "Open a camera console from your dashboard."

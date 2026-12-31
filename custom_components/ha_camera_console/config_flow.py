@@ -10,6 +10,7 @@ from homeassistant.helpers import entity_registry as er, selector
 
 from .const import CAMERAS, CONTROL_DOMAINS, DOMAIN
 from .dashboard import async_create_cameras_dashboard
+from .frigate import frigate_cameras
 from .movement import supports_onvif_movement
 from .pairing import (
     PTZ_DIRECTIONS, default_controls, make_config, possible_controls,
@@ -108,6 +109,12 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 config = make_config(camera, user_input)
+                source = user_input.get("video_source", (self.previous.get(camera) or {}).get("video_source", camera))
+                previous_source = (self.previous.get(camera) or {}).get("video_source")
+                if source != camera:
+                    if source not in frigate_cameras(self.hass) and source != previous_source:
+                        raise ValueError("invalid_video_source")
+                    config["video_source"] = source
                 if config.get("ptz", {}).get("adapter") == "onvif" and not supports_onvif_movement(self.hass, camera):
                     raise ValueError("unsupported_movement")
                 entities = list(config["controls"]["entities"])
@@ -178,6 +185,16 @@ class CameraConsoleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Optional("snapshot", default=defaults["snapshot"]): bool,
             vol.Optional("recording", default=defaults["recording"]): bool,
         }
+        sources = frigate_cameras(self.hass)
+        previous_source = (old or {}).get("video_source")
+        if sources or previous_source:
+            options = [{"value": camera, "label": f"Original camera ({camera})"}]
+            options.extend({"value": entity, "label": label} for entity, label in sorted(sources.items()) if entity != camera)
+            if previous_source and previous_source != camera and previous_source not in sources:
+                options.append({"value": previous_source, "label": f"Previously selected, unavailable ({previous_source})"})
+            fields[vol.Optional("video_source", default=previous_source or camera)] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.DROPDOWN)
+            )
         if supports_onvif_movement(self.hass, camera):
             fields[vol.Optional("onvif_ptz", default=defaults["onvif_ptz"])] = bool
         for key in ("night_mode", "resolution"):

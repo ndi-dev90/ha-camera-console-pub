@@ -17,7 +17,7 @@
       },
       "controls": {
         "title": "Pair camera controls",
-        "description": "Review controls for {camera}. Settings and diagnostics from the selected device are suggested. Buttons and stream actions require manual selection. Other possible matches are {suggestions}. Select the power switch separately.",
+        "description": "Review controls for {camera}. Settings and diagnostics from the selected device are suggested. Buttons and stream actions require manual selection. Other possible matches are {suggestions}. Select the power switch separately. If Frigate cameras are available, optionally select one as the video source. Physical controls remain paired to the original camera.",
         "data": {
           "entities": "Additional controls",
           "power": "Camera power switch",
@@ -33,7 +33,8 @@
           "snapshot": "Enable private snapshots",
           "recording": "Enable private recording",
           "night_mode": "Night mode selector",
-          "resolution": "Resolution selector"
+          "resolution": "Resolution selector",
+          "video_source": "Video source"
         }
       },
       "dashboard": {
@@ -51,7 +52,8 @@
       "duplicate_switch": "Choose different switches for power, motion detection and motion tracking.",
       "invalid_ptz": "Choose one movement adapter and four distinct directional buttons for button movement.",
       "dashboard_failed": "The dashboard could not be created. Retry or turn off dashboard creation to finish setup.",
-      "unsupported_movement": "This camera does not expose a supported ONVIF movement profile."
+      "unsupported_movement": "This camera does not expose a supported ONVIF movement profile.",
+      "invalid_video_source": "Choose an available Frigate camera or the original camera."
     },
     "abort": {
       "already_configured": "Camera Console is already configured.",

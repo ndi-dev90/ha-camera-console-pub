@@ -31,6 +31,25 @@ unregisters its frontend module and discards its configuration. Existing HA
 camera integrations, entities and dashboard configurations remain unchanged.
 Remove Camera Console cards from dashboards manually.
 
+## Optional Frigate video source
+
+If the Frigate integration is loaded and exposes camera entities, the
+**Pair camera controls** step also offers **Video source** for each camera.
+Choose the original camera or a specific Frigate entity. The list includes
+entity IDs and integration titles so cameras from different instances can be
+distinguished. No association is selected automatically. Installing the Frigate
+app alone is insufficient; its HA integration must expose the camera.
+
+The original camera remains the identity used for power, PTZ, settings,
+snapshots and recordings. The selected source supplies the thumbnail and live
+player. Two-way talk is disabled for a separate video source. Power must still
+be confirmed by the original switch or the explicit always-on setting. A
+missing source is shown as unavailable; use Retry in the player or reconfigure
+the video source to return to the original camera. The console never powers a
+camera on to start playback. Existing configurations continue using the
+original camera until changed. A saved source is retained during reconfiguration
+even when Frigate is temporarily unavailable.
+
 ## Dashboard cards
 
 Add **Camera Console** to an existing dashboard and choose a configured
@@ -51,6 +70,10 @@ The thumbnail shows a still preview when power is confirmed. An explicitly
 mapped power switch is available on the thumbnail. Opening the large card
 never powers on the camera. Additional controls use HA's native entity rows.
 The full image is preserved with black bars when aspect ratios differ.
+
+Visible thumbnails refresh through the authenticated HA camera snapshot endpoint.
+When a snapshot or stream is unavailable, the console uses the same CCTV icon
+as the powered-off state. The status text distinguishes these conditions.
 
 Button and text actions require confirmation. Notification actions accept a
 JSON array of parameters in the order defined by the device integration.
